@@ -108,18 +108,22 @@ export function Stats() {
                   >
                     <div className="mb-1.5 flex items-center gap-2 text-sm">
                       <span>{s.icon}</span>
-                      <span className="flex-1 truncate">{s.name}</span>
-                      {before > 0 && Math.abs(delta) >= 1 && (
-                        <span className={`flex items-center gap-0.5 text-[11px] ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
-                          {delta > 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                          {money(Math.abs(delta))}
-                        </span>
-                      )}
-                      <span className="figure">{money(s.value)}</span>
-                      <span className="w-11 text-right text-xs text-faint">{pct(s.value / sum)}</span>
+                      <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                      <span className="figure whitespace-nowrap">{money(s.value)}</span>
+                      <span className="w-10 shrink-0 text-right text-xs text-faint">{pct(s.value / sum)}</span>
                     </div>
                     <Bar value={s.value / slices[0].value} color={`linear-gradient(90deg, ${s.color}99, ${s.color})`} />
-                    {canDrill && <div className="mt-1 text-[10px] text-faint">Tap to see the breakdown</div>}
+                    {((before > 0 && Math.abs(delta) >= 1) || canDrill) && (
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                        {before > 0 && Math.abs(delta) >= 1 ? (
+                          <span className={`flex items-center gap-1 ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
+                            {delta > 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                            {money(Math.abs(delta))} {delta > 0 ? 'more' : 'less'} than last month
+                          </span>
+                        ) : <span />}
+                        {canDrill && <span className="text-[10px] text-faint">Tap for breakdown</span>}
+                      </div>
+                    )}
                   </Press>
                 )
               })}
