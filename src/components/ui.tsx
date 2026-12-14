@@ -121,7 +121,7 @@ export function Segmented<T extends string>({
 }
 
 /** bottom sheet with drag-to-dismiss (deformable top edge) */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const y = useMotionValue(0)
   const stretch = useTransform(y, [-120, 0, 300], [1.04, 1, 0.98])
   useEffect(() => {
@@ -155,18 +155,30 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="glass sheet relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
+            className="glass sheet relative z-10 flex max-h-[94dvh] w-full max-w-lg flex-col rounded-b-none sm:rounded-[28px]"
           >
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/25" />
-            {title && (
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="figure text-xl">{title}</h2>
-                <Press onClick={onClose} className="liquid grid h-9 w-9 place-items-center rounded-full" aria-label="Close">
-                  <X size={18} />
-                </Press>
+            <div className="shrink-0 px-5 pt-3">
+              <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-white/25" />
+              {title && (
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="figure text-xl">{title}</h2>
+                  <Press onClick={onClose} className="liquid grid h-9 w-9 place-items-center rounded-full" aria-label="Close">
+                    <X size={18} />
+                  </Press>
+                </div>
+              )}
+            </div>
+            <div
+              className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-2' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]'}`}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              {children}
+            </div>
+            {footer && (
+              <div className="shrink-0 border-t border-white/[.06] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3" onPointerDown={(e) => e.stopPropagation()}>
+                {footer}
               </div>
             )}
-            <div onPointerDown={(e) => e.stopPropagation()}>{children}</div>
           </motion.div>
         </motion.div>
       )}

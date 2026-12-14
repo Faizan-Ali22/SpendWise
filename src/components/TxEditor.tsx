@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Delete, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarClock, Delete, Trash2 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import type { Transaction, TxType } from '../lib/types'
 import { nowTime, today } from '../lib/dates'
@@ -23,6 +23,14 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
   const [time, setTime] = useState(nowTime())
   const [note, setNote] = useState('')
   const [shake, setShake] = useState(0)
+  const [showWhen, setShowWhen] = useState(false)
+  const whenLabel = useMemo(() => {
+    const [h, m] = time.split(':').map(Number)
+    const t = `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+    if (date === today()) return t
+    const d = new Date(date + 'T00:00')
+    return `${d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}, ${t}`
+  }, [date, time])
 
   const accounts = data.accounts.filter((a) => !a.archived)
   const cats = data.categories
@@ -39,6 +47,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
     setToAcc(t?.toAccountId ?? accounts.find((a) => !a.spendable)?.id ?? '')
     setDate(t?.date ?? today())
     setTime(t?.time ?? nowTime())
+    setShowWhen(false)
     setNote(t?.note ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial])
@@ -121,7 +130,31 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
   const tone = type === 'income' ? '#34d399' : type === 'transfer' ? '#22d3ee' : '#effaff'
 
   return (
-    <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}>
+    <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}
+      footer={
+      <div className="flex gap-2">
+        {initial && (
+          <Press
+            onClick={() => {
+              deleteTx(initial.id)
+              onClose()
+            }}
+            className="ed-btn grid w-14 shrink-0 place-items-center rounded-2xl bg-rose-500/15 text-rose-300"
+            aria-label="Delete"
+          >
+            <Trash2 size={20} />
+          </Press>
+        )}
+        <Press
+          onClick={save}
+          className="ed-btn flex-1 rounded-2xl text-lg font-bold text-black"
+          style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
+        >
+          {initial ? 'Save' : 'Add'}
+        </Press>
+      </div>
+      }
+    >
       {!isAdj && (
         <Segmented
           id="txtype"
@@ -192,7 +225,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
 
       {/* accounts */}
       <div className="ed-gap flex items-center gap-2">
-        <select className="field" value={acc} onChange={(e) => setAcc(e.target.value)} aria-label="Account">
+        <select className="field min-w-0 flex-1" value={acc} onChange={(e) => setAcc(e.target.value)} aria-label="Account">
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -214,6 +247,12 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
             </select>
           </>
         )}
+        {!showWhen && type !== 'transfer' && (
+          <Press onClick={() => setShowWhen(true)} className="field flex !w-auto shrink-0 items-center gap-1.5 !px-3 text-sm text-white/80" aria-label="Change date and time">
+            <CalendarClock size={16} className="text-cyan-300" />
+            {whenLabel}
+          </Press>
+        )}
       </div>
 
       <input className="field ed-gap-s" placeholder="Note (e.g. Metro to office)" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -227,10 +266,12 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         </div>
       )}
 
-      <div className="ed-gap grid grid-cols-2 gap-2">
-        <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value || today())} aria-label="Date" />
-        <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" />
-      </div>
+      {(showWhen || type === 'transfer') && (
+        <div className="ed-gap grid grid-cols-2 gap-2">
+          <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value || today())} aria-label="Date" />
+          <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" />
+        </div>
+      )}
 
       {/* tactile keypad */}
       <div className="grid grid-cols-3 gap-2">
@@ -241,27 +282,6 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         ))}
       </div>
 
-      <div className="ed-save flex gap-2">
-        {initial && (
-          <Press
-            onClick={() => {
-              deleteTx(initial.id)
-              onClose()
-            }}
-            className="ed-btn grid w-14 shrink-0 place-items-center rounded-2xl bg-rose-500/15 text-rose-300"
-            aria-label="Delete"
-          >
-            <Trash2 size={20} />
-          </Press>
-        )}
-        <Press
-          onClick={save}
-          className="ed-btn flex-1 rounded-2xl text-lg font-bold text-black"
-          style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
-        >
-          {initial ? 'Save' : 'Add'}
-        </Press>
-      </div>
     </Sheet>
   )
 }

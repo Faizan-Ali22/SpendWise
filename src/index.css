@@ -161,12 +161,6 @@ select.field option { background: #0d1b29; }
 .ed-amt-num { font-size: clamp(2.1rem, 5.6dvh, 3rem); line-height: 1.1; }
 .ed-gap { margin-bottom: clamp(.45rem, 1.4dvh, 1rem); }
 .ed-gap-s { margin-bottom: clamp(.35rem, 1dvh, .75rem); }
-.ed-key { height: clamp(2.6rem, 6.2dvh, 3.5rem); }
+.ed-key { height: clamp(2.5rem, 6dvh, 3.5rem); }
 .ed-btn { height: clamp(2.9rem, 6.4dvh, 3.5rem); }
 .sheet .field { padding-top: clamp(7px, 1.2dvh, 12px); padding-bottom: clamp(7px, 1.2dvh, 12px); }
-.ed-save {
-  position: sticky; bottom: calc(-1 * max(1.25rem, env(safe-area-inset-bottom)));
-  z-index: 2; margin: clamp(.5rem, 1.6dvh, 1rem) -1.25rem calc(-1 * max(1.25rem, env(safe-area-inset-bottom)));
-  padding: .5rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(9,20,31,0), #09141f 30%);
-}
