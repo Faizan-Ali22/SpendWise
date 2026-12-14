@@ -139,9 +139,9 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         />
       )}
 
-      <motion.div key={shake} animate={shake ? { x: [0, -12, 10, -6, 4, 0] } : {}} transition={{ duration: 0.4 }} className="my-5 text-center">
+      <motion.div key={shake} animate={shake ? { x: [0, -12, 10, -6, 4, 0] } : {}} transition={{ duration: 0.4 }} className="ed-amt text-center">
         <div className="text-xs text-muted">{isAdj ? 'Amount (use − to lower the balance)' : 'Amount'}</div>
-        <div className="figure text-5xl" style={{ color: tone }}>
+        <div className="figure ed-amt-num" style={{ color: tone }}>
           <span className="mr-1 text-2xl text-white/40">Rs</span>
           {amt ? Number(amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (amt.endsWith('.') ? '.' : '') : <span className="text-white/25">0</span>}
         </div>
@@ -149,7 +149,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
 
       {/* categories */}
       {type !== 'transfer' && !isAdj && (
-        <div className="mb-4">
+        <div className="ed-gap">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {parents.map((c) => {
               const on = parent === c.id
@@ -191,7 +191,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
       )}
 
       {/* accounts */}
-      <div className="mb-4 flex items-center gap-2">
+      <div className="ed-gap flex items-center gap-2">
         <select className="field" value={acc} onChange={(e) => setAcc(e.target.value)} aria-label="Account">
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
@@ -216,9 +216,9 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         )}
       </div>
 
-      <input className="field mb-2" placeholder="Note (e.g. Metro to office)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <input className="field ed-gap-s" placeholder="Note (e.g. Metro to office)" value={note} onChange={(e) => setNote(e.target.value)} />
       {!isAdj && suggestions.length > 0 && (
-        <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
+        <div className="no-scrollbar ed-gap-s flex gap-2 overflow-x-auto">
           {suggestions.map((s) => (
             <Press key={s.tx.id} onClick={() => pickSuggestion(s.tx)} className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
               {s.tx.note} · {money(s.tx.amount)}
@@ -227,7 +227,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         </div>
       )}
 
-      <div className="mb-4 grid grid-cols-2 gap-2">
+      <div className="ed-gap grid grid-cols-2 gap-2">
         <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value || today())} aria-label="Date" />
         <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" />
       </div>
@@ -235,20 +235,20 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
       {/* tactile keypad */}
       <div className="grid grid-cols-3 gap-2">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', isAdj ? '-' : '.', '0', 'back'].map((k) => (
-          <Press key={k} onClick={() => key(k)} className="liquid h-14 rounded-2xl text-xl font-semibold" aria-label={k === 'back' ? 'Backspace' : k}>
+          <Press key={k} onClick={() => key(k)} className="liquid ed-key rounded-2xl text-xl font-semibold" aria-label={k === 'back' ? 'Backspace' : k}>
             {k === 'back' ? <Delete className="mx-auto" size={22} /> : k === '-' ? '±' : k}
           </Press>
         ))}
       </div>
 
-      <div className="mt-4 flex gap-2">
+      <div className="ed-save flex gap-2">
         {initial && (
           <Press
             onClick={() => {
               deleteTx(initial.id)
               onClose()
             }}
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-rose-500/15 text-rose-300"
+            className="ed-btn grid w-14 shrink-0 place-items-center rounded-2xl bg-rose-500/15 text-rose-300"
             aria-label="Delete"
           >
             <Trash2 size={20} />
@@ -256,7 +256,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         )}
         <Press
           onClick={save}
-          className="h-14 flex-1 rounded-2xl text-lg font-bold text-black"
+          className="ed-btn flex-1 rounded-2xl text-lg font-bold text-black"
           style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
         >
           {initial ? 'Save' : 'Add'}
