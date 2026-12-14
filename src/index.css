@@ -28,8 +28,9 @@ body {
   overscroll-behavior-y: none;
 }
 ::selection { background: rgba(139, 92, 246, 0.45); }
-button { cursor: pointer; }
-input, select, textarea, button { font: inherit; color: inherit; }
+@layer base {
+  button { cursor: pointer; }
+}
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .6; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
