@@ -116,19 +116,19 @@ export function Stats() {
                     {((before > 0 && Math.abs(delta) >= 1) || canDrill) && (
                       <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
                         {before > 0 && Math.abs(delta) >= 1 ? (
-                          <span className={`flex items-center gap-1 ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
+                          <span className={`flex items-center gap-1 whitespace-nowrap ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
                             {delta > 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                            {money(Math.abs(delta))} {delta > 0 ? 'more' : 'less'} than last month
+                            {money(Math.abs(delta))} {delta > 0 ? 'more' : 'less'}
                           </span>
                         ) : <span />}
-                        {canDrill && <span className="text-[10px] text-faint">Tap for breakdown</span>}
+                        {canDrill && <span className="whitespace-nowrap text-[10px] text-faint">Tap for breakdown</span>}
                       </div>
                     )}
                   </Press>
                 )
               })}
             </div>
-            <p className="mt-2 text-center text-[11px] text-faint">Arrows compare with the month before. Transfers and balance adjustments are left out.</p>
+            <p className="mt-2 text-center text-[11px] text-faint">"More" and "less" compare with the month before. Transfers and balance adjustments are left out.</p>
           </>
         ) : (
           <Empty>No {kind === 'expense' ? 'spending' : 'income'} this month.</Empty>

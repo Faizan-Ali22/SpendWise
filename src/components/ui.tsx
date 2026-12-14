@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
 import { useEffect, type ReactNode, type PointerEvent as RPE } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 export const springy = { type: 'spring', stiffness: 520, damping: 26, mass: 0.7 } as const
@@ -139,7 +140,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     if (i.offset.y > 120 || i.velocity.y > 600) onClose()
   }
   return (
-    <AnimatePresence>
+    createPortal(<AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <motion.div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
@@ -182,7 +183,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>, document.body)
   )
 }
 
