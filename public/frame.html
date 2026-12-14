@@ -1,5 +1,10 @@
-<!doctype html><html><head><meta name="robots" content="noindex"><style>body{margin:0;background:#111;display:flex;gap:8px;padding:8px}iframe{border:0;background:#000}</style></head>
+<!doctype html><html><head><meta name="robots" content="noindex"><style>body{margin:0;background:#111;display:flex;gap:8px;padding:8px;color:#9f9;font:12px monospace}iframe{border:0;background:#000}#o{white-space:pre-wrap;max-width:400px}</style></head>
 <body><script>
 const q=new URLSearchParams(location.search);const w=q.get('w')||'360',h=q.get('h')||'740';
 const f=document.createElement('iframe');f.width=w;f.height=h;f.src='./?frame=1';document.body.appendChild(f);
+const o=document.createElement('div');o.id='o';document.body.appendChild(o);
+setInterval(()=>{try{const d=f.contentDocument,W=d.documentElement.clientWidth;const bad=[];
+d.querySelectorAll('body *').forEach(e=>{if(e.closest('[aria-hidden]'))return;const r=e.getBoundingClientRect();if(r.width&&r.right>W+1)bad.push(Math.round(r.right)+' '+e.tagName+'.'+String(e.className).slice(0,50)+' "'+(e.textContent||'').trim().slice(0,30)+'"')});
+const clip=[];d.querySelectorAll('body *').forEach(e=>{if(e.children.length===0&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible'&&!/truncate/.test(e.className))clip.push(e.tagName+' "'+e.textContent.trim().slice(0,30)+'"')});
+o.textContent='W='+W+' scrollW='+d.documentElement.scrollWidth+'\nOVER RIGHT:\n'+bad.slice(0,12).join('\n')+'\nCLIPPED:\n'+clip.slice(0,8).join('\n')}catch(e){o.textContent=String(e)}},700);
 </script></body></html>
