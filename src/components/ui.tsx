@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionContext, useIsPresent, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
-import { useEffect, useState, type ReactNode, type PointerEvent as RPE } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
@@ -131,26 +131,59 @@ function SheetLayer({ children }: { children: ReactNode }) {
 // Pop-ups can stack (a day's list, then an entry on top); Escape closes only the top one
 const sheetStack: object[] = []
 
+// Page scrolling is paused while any pop-up is open. Count them, so closing one of two
+// stacked pop-ups never leaves the page frozen, and the last one to close always unpauses it.
+function lockScroll() {
+  document.body.style.overflow = 'hidden'
+}
+function unlockScrollIfIdle() {
+  if (sheetStack.length === 0) document.body.style.removeProperty('overflow')
+}
+
+/** Safety net: if the page is paused but no pop-up is open, unpause it. Runs on touches, wheel, focus and back. */
+export function installScrollGuard() {
+  const check = () => {
+    if (document.body.style.overflow === 'hidden' && sheetStack.length === 0) document.body.style.removeProperty('overflow')
+  }
+  const opts = { passive: true, capture: true } as const
+  window.addEventListener('touchstart', check, opts)
+  window.addEventListener('wheel', check, opts)
+  window.addEventListener('popstate', check)
+  window.addEventListener('pageshow', check)
+  document.addEventListener('visibilitychange', check)
+  const timer = window.setInterval(check, 1500)
+  return () => {
+    window.removeEventListener('touchstart', check, opts)
+    window.removeEventListener('wheel', check, opts)
+    window.removeEventListener('popstate', check)
+    window.removeEventListener('pageshow', check)
+    document.removeEventListener('visibilitychange', check)
+    window.clearInterval(timer)
+  }
+}
+
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const y = useMotionValue(0)
   // Open one tick after mounting, so sheets created already open still slide in
   const [shown, setShown] = useState(false)
   useEffect(() => setShown(open), [open])
   const stretch = useTransform(y, [-120, 0, 300], [1.04, 1, 0.98])
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
     if (!open) return
     const me = {}
     sheetStack.push(me)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && sheetStack[sheetStack.length - 1] === me && onClose()
+    lockScroll()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && sheetStack[sheetStack.length - 1] === me && closeRef.current()
     window.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
-      sheetStack.splice(sheetStack.indexOf(me), 1)
-      document.body.style.overflow = prev
+      const i = sheetStack.indexOf(me)
+      if (i >= 0) sheetStack.splice(i, 1)
+      unlockScrollIfIdle()
     }
-  }, [open, onClose])
+  }, [open])
   const end = (_: unknown, i: PanInfo) => {
     if (i.offset.y > 120 || i.velocity.y > 600) onClose()
   }
