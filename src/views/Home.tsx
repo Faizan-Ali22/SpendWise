@@ -54,6 +54,8 @@ export function Home() {
   }
 
   const allowLeft = ps ? ps.todayAllowance - ps.todayFlexSpent : 0
+  const fixedLines = period ? period.lines.filter((l) => l.fixed) : []
+  const keptFor = fixedLines.length === 1 ? fixedLines[0].label.replace(/\s*\(.*?\)/g, '').trim() || 'bills' : 'bills'
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -117,6 +119,11 @@ export function Home() {
                 <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-xs">
                   <Flame size={12} className={allowLeft < 0 ? 'text-rose-300' : 'text-amber-300'} />
                   {allowLeft >= 0 ? `${money(allowLeft)} free to spend today` : `${money(-allowLeft)} over today's limit`}
+                </div>
+              )}
+              {ps.state === 'live' && (
+                <div className="mt-1.5 truncate text-[11px] text-muted">
+                  {money(ps.todayAllowance)} a day{ps.reserved > 0 ? ` · ${money(ps.reserved)} kept for ${keptFor}` : ''}
                 </div>
               )}
             </div>
