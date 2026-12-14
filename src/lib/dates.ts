@@ -52,3 +52,19 @@ export const fmtDay = (iso: string) => {
   const d = parse(iso)
   return `${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
+
+export const weekday = (iso: string) => parse(iso).getDay()
+export const WD_SHORT = WD
+export const MONTHS_SHORT = MONTHS
+/** "Monday, 14 December" (adds the year when it isn't this year) */
+export const fmtLong = (iso: string) => {
+  const d = parse(iso)
+  const y = d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${LONG[d.getMonth()]}${y}`
+}
+/** "1 – 7 Dec" or "29 Nov – 5 Dec" */
+export const fmtRange = (a: string, b: string) => {
+  const x = parse(a)
+  const y = parse(b)
+  return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${y.getDate()} ${MONTHS[y.getMonth()]}` : `${fmtShort(a)} – ${fmtShort(b)}`
+}

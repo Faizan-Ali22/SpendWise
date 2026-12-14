@@ -128,6 +128,9 @@ function SheetLayer({ children }: { children: ReactNode }) {
   return <div className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center ${present ? '' : 'pointer-events-none'}`}>{children}</div>
 }
 
+// Pop-ups can stack (a day's list, then an entry on top); Escape closes only the top one
+const sheetStack: object[] = []
+
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const y = useMotionValue(0)
   // Open one tick after mounting, so sheets created already open still slide in
@@ -136,12 +139,15 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   const stretch = useTransform(y, [-120, 0, 300], [1.04, 1, 0.98])
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const me = {}
+    sheetStack.push(me)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && sheetStack[sheetStack.length - 1] === me && onClose()
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
+      sheetStack.splice(sheetStack.indexOf(me), 1)
       document.body.style.overflow = prev
     }
   }, [open, onClose])

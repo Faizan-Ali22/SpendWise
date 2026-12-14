@@ -3,7 +3,7 @@ import type { Transaction } from './types'
 
 export type Tab = 'home' | 'activity' | 'stats' | 'budget' | 'settings'
 export interface UI {
-  openEditor: (t?: Transaction | null, type?: 'expense' | 'income' | 'transfer') => void
+  openEditor: (t?: Transaction | null, type?: 'expense' | 'income' | 'transfer', date?: string) => void
   go: (t: Tab) => void
   focusMonth: string
   setFocusMonth: (m: string) => void

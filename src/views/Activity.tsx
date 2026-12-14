@@ -1,18 +1,150 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { CalendarCheck, Plus, Search } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { inCats, inRange, sortTx, totals } from '../lib/calc'
-import { fmtDay, monthEnd, monthStart } from '../lib/dates'
+import { fmtDay, monthEnd, monthKey, monthStart, today } from '../lib/dates'
 import { money } from '../lib/format'
 import type { TxType } from '../lib/types'
 import { Empty, Press, Tile } from '../components/ui'
 import { TxRow } from '../components/TxRow'
-import { MonthSwitch } from '../components/MonthSwitch'
+import { MonthSwitch, YearSwitch } from '../components/MonthSwitch'
+import { CalendarGrid, MonthsList, WeeksList, YearsList } from '../components/CalendarViews'
+import { DaySheet, type Range } from '../components/DaySheet'
+
+type View = 'daily' | 'calendar' | 'weekly' | 'monthly' | 'yearly'
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'calendar', label: 'Calendar' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'yearly', label: 'Yearly' },
+]
+const VIEW_KEY = 'spendwise.activityView'
 
 export function Activity() {
+  const { data } = useStore()
+  const { focusMonth, setFocusMonth } = useUI()
+  const [view, setViewState] = useState<View>(() => {
+    const v = localStorage.getItem(VIEW_KEY) as View | null
+    return v && VIEWS.some((x) => x.id === v) ? v : 'daily'
+  })
+  const setView = (v: View) => {
+    setViewState(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {
+      /* private mode */
+    }
+  }
+  const [range, setRange] = useState<Range | null>(null)
+  const openDay = (d: string) => setRange({ start: d, end: d })
+  const t = today()
+  const year = focusMonth.slice(0, 4)
+
+  // totals for whatever period the view shows
+  const period = useMemo(() => {
+    if (view === 'yearly') return data.transactions
+    if (view === 'monthly') return data.transactions.filter((x) => x.date.startsWith(year))
+    return data.transactions.filter((x) => inRange(x, monthStart(focusMonth), monthEnd(focusMonth)))
+  }, [data.transactions, view, focusMonth, year])
+  const tt = totals(period)
+  const onToday = view === 'yearly' || (view === 'monthly' ? year === t.slice(0, 4) : focusMonth === monthKey(t))
+
+  return (
+    <div className="space-y-3">
+      <div className="liquid relative flex rounded-full p-1" role="tablist" aria-label="View">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={view === v.id}
+            onClick={() => setView(v.id)}
+            className={`relative z-10 min-w-0 flex-1 rounded-full px-1 py-2 text-[clamp(11.5px,3.3vw,14px)] font-semibold transition-colors ${view === v.id ? 'text-white' : 'text-white/55'}`}
+          >
+            {view === v.id && (
+              <motion.span
+                layoutId="seg-actview"
+                transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+                className="absolute inset-0 -z-10 rounded-full"
+                style={{ background: 'linear-gradient(135deg,rgba(59,130,246,.55),rgba(34,211,238,.35))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px -6px rgba(0,0,0,.6)' }}
+              />
+            )}
+            {v.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        {view === 'yearly' ? (
+          <div className="liquid rounded-full px-4 py-2.5 text-sm font-semibold">All time</div>
+        ) : view === 'monthly' ? (
+          <YearSwitch value={focusMonth} onChange={setFocusMonth} />
+        ) : (
+          <MonthSwitch value={focusMonth} onChange={setFocusMonth} />
+        )}
+        {!onToday && (
+          <Press onClick={() => setFocusMonth(monthKey(t))} className="liquid flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold text-cyan-200">
+            <CalendarCheck size={15} /> Today
+          </Press>
+        )}
+      </div>
+
+      {view !== 'daily' && (
+        <div className="glass grid grid-cols-3 rounded-2xl px-1 py-3 text-center">
+          <Sum label="Income" value={money(tt.income)} className="text-emerald-300" />
+          <Sum label="Expenses" value={money(tt.expense)} className="text-rose-300" />
+          <Sum label="Total" value={money(tt.net, true)} className={tt.net < 0 ? 'text-rose-300' : tt.net > 0 ? 'text-emerald-300' : ''} />
+        </div>
+      )}
+
+      <div key={view} className="page-in space-y-3">
+        {view === 'daily' && <DailyList onDay={openDay} />}
+        {view === 'calendar' && (
+          <>
+            <CalendarGrid month={focusMonth} onMonth={setFocusMonth} onDay={openDay} />
+            <p className="pb-2 text-center text-xs text-faint">Tap any day to see, change or add entries. Swipe the calendar to change month.</p>
+          </>
+        )}
+        {view === 'weekly' && <WeeksList month={focusMonth} onWeek={setRange} />}
+        {view === 'monthly' && (
+          <MonthsList
+            year={year}
+            onMonth={(m) => {
+              setFocusMonth(m)
+              setView('calendar')
+            }}
+          />
+        )}
+        {view === 'yearly' && (
+          <YearsList
+            onYear={(y) => {
+              setFocusMonth(y === t.slice(0, 4) ? monthKey(t) : `${y}-12`)
+              setView('monthly')
+            }}
+          />
+        )}
+      </div>
+
+      <DaySheet range={range} onClose={() => setRange(null)} />
+    </div>
+  )
+}
+
+function Sum({ label, value, className = '' }: { label: string; value: string; className?: string }) {
+  return (
+    <div className="min-w-0 px-1">
+      <div className="text-[11px] text-muted">{label}</div>
+      <div className={`figure truncate text-[clamp(14px,4vw,19px)] ${className}`}>{value}</div>
+    </div>
+  )
+}
+
+function DailyList({ onDay }: { onDay: (d: string) => void }) {
   const { data, deleteTx } = useStore()
-  const { openEditor, focusMonth, setFocusMonth } = useUI()
+  const { openEditor, focusMonth } = useUI()
   const [q, setQ] = useState('')
   const [type, setType] = useState<TxType | 'all'>('all')
   const [cat, setCat] = useState<string>('all')
@@ -43,18 +175,10 @@ export function Activity() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <MonthSwitch value={focusMonth} onChange={setFocusMonth} />
-        <div className="flex gap-4 text-sm">
-          <span>
-            <span className="text-muted">In </span>
-            <span className="figure text-emerald-300">{money(tt.income)}</span>
-          </span>
-          <span>
-            <span className="text-muted">Out </span>
-            <span className="figure">{money(tt.expense)}</span>
-          </span>
-        </div>
+      <div className="glass grid grid-cols-3 rounded-2xl px-1 py-3 text-center">
+        <Sum label="Income" value={money(tt.income)} className="text-emerald-300" />
+        <Sum label="Expenses" value={money(tt.expense)} className="text-rose-300" />
+        <Sum label="Total" value={money(tt.net, true)} className={tt.net < 0 ? 'text-rose-300' : tt.net > 0 ? 'text-emerald-300' : ''} />
       </div>
       <div className="glass flex items-center gap-2 rounded-2xl px-4 py-1">
         <Search size={16} className="text-white/40" />
@@ -84,9 +208,16 @@ export function Activity() {
         const spent = g.items.filter((x) => x.type === 'expense').reduce((s, x) => s + x.amount, 0)
         return (
           <Tile key={g.date} delay={Math.min(i, 8) * 0.03} tilt={false} className="!p-3">
-            <div className="flex items-center justify-between px-2 pb-1 pt-1">
-              <span className="text-sm font-semibold">{fmtDay(g.date)}</span>
-              {spent > 0 && <span className="figure text-xs text-muted">{money(spent)} spent</span>}
+            <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-1">
+              <button type="button" onClick={() => onDay(g.date)} className="text-sm font-semibold hover:text-cyan-200">
+                {fmtDay(g.date)}
+              </button>
+              <span className="flex items-center gap-2">
+                {spent > 0 && <span className="figure text-xs text-muted">{money(spent)} spent</span>}
+                <Press onClick={() => openEditor(null, 'expense', g.date)} className="grid h-7 w-7 place-items-center rounded-full bg-white/[.06] text-white/70" aria-label={`Add on ${fmtDay(g.date)}`}>
+                  <Plus size={14} />
+                </Press>
+              </span>
             </div>
             {g.items.map((t) => (
               <TxRow key={t.id} t={t} cat={idx.get(t.categoryId ?? '')} acc={accIdx.get(t.accountId)} toAcc={accIdx.get(t.toAccountId ?? '')} onOpen={() => openEditor(t)} onDelete={() => deleteTx(t.id)} />

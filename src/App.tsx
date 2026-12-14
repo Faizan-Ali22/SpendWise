@@ -61,9 +61,9 @@ function Toasts() {
 
 function Shell() {
   const [tab, setTab] = useState<Tab>('home')
-  const [editor, setEditor] = useState<{ open: boolean; tx: Transaction | null; type: 'expense' | 'income' | 'transfer' }>({ open: false, tx: null, type: 'expense' })
+  const [editor, setEditor] = useState<{ open: boolean; tx: Transaction | null; type: 'expense' | 'income' | 'transfer'; date?: string }>({ open: false, tx: null, type: 'expense' })
   const [focusMonth, setFocusMonth] = useState(monthKey(today()))
-  const openEditor = useCallback((tx?: Transaction | null, type: 'expense' | 'income' | 'transfer' = 'expense') => setEditor({ open: true, tx: tx ?? null, type }), [])
+  const openEditor = useCallback((tx?: Transaction | null, type: 'expense' | 'income' | 'transfer' = 'expense', date?: string) => setEditor({ open: true, tx: tx ?? null, type, date }), [])
   const go = useCallback((t: Tab) => {
     setTab(t)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -113,7 +113,7 @@ function Shell() {
         </div>
       </nav>
 
-      <TxEditor open={editor.open} initial={editor.tx} defaultType={editor.type} onClose={() => setEditor((e) => ({ ...e, open: false }))} />
+      <TxEditor open={editor.open} initial={editor.tx} defaultType={editor.type} initialDate={editor.date} onClose={() => setEditor((e) => ({ ...e, open: false }))} />
     </UICtx.Provider>
   )
 }

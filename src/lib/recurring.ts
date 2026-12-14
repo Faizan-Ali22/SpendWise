@@ -42,3 +42,21 @@ export function upcoming(r: Recurring, from: string, count = 3): string[] {
   }
   return out
 }
+
+/** repeating entries due in [start, end] that haven't been added yet (only after `after`) */
+export function scheduledIn(list: Recurring[], start: string, end: string, after: string) {
+  const out: { r: Recurring; date: string }[] = []
+  const from = start > after ? start : addDays(after, 1)
+  if (from > end) return out
+  for (const r of list) {
+    if (!r.active) continue
+    let cur = r.lastPosted && addDays(r.lastPosted, 1) > from ? addDays(r.lastPosted, 1) : from
+    for (let i = 0; i < 60; i++) {
+      const n = nextOn(r, cur)
+      if (n > end || (r.endDate && n > r.endDate)) break
+      out.push({ r, date: n })
+      cur = addDays(n, 1)
+    }
+  }
+  return out
+}

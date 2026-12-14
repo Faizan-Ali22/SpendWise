@@ -10,7 +10,7 @@ import { Press, Segmented, Sheet, springy } from './ui'
 
 type Editable = Exclude<TxType, 'adjustment'>
 
-export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable }) {
+export function TxEditor({ open, onClose, initial, defaultType = 'expense', initialDate }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable; initialDate?: string }) {
   const { data, saveTx, deleteTx, toast } = useStore()
   const isAdj = initial?.type === 'adjustment'
   const [type, setType] = useState<TxType>(defaultType)
@@ -29,7 +29,8 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
     const t = `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
     if (date === today()) return t
     const d = new Date(date + 'T00:00')
-    return `${d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}, ${t}`
+    const sameYear = date.slice(0, 4) === today().slice(0, 4)
+    return `${d.toLocaleDateString('en-US', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })}, ${t}`
   }, [date, time])
 
   const accounts = data.accounts.filter((a) => !a.archived)
@@ -45,12 +46,12 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
     setParent(t?.categoryId ? (idx.get(t.categoryId)?.parentId ?? t.categoryId) : undefined)
     setAcc(t?.accountId ?? accounts.find((a) => a.spendable)?.id ?? accounts[0]?.id ?? '')
     setToAcc(t?.toAccountId ?? accounts.find((a) => !a.spendable)?.id ?? '')
-    setDate(t?.date ?? today())
+    setDate(t?.date ?? initialDate ?? today())
     setTime(t?.time ?? nowTime())
     setShowWhen(false)
     setNote(t?.note ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initial])
+  }, [open, initial, initialDate])
 
   const kind = type === 'income' ? 'income' : 'expense'
   const parents = cats.filter((c) => c.kind === kind && !c.parentId)
