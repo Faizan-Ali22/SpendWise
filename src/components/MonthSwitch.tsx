@@ -11,7 +11,7 @@ export function MonthSwitch({ value, onChange }: { value: string; onChange: (m: 
       </Press>
       <div className="relative w-36 overflow-hidden text-center text-sm font-semibold">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={value} initial={{ y: 14, opacity: 0, filter: 'blur(4px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} exit={{ y: -14, opacity: 0, filter: 'blur(4px)' }}>
+          <motion.div key={value} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }}>
             {fmtMonth(value)}
           </motion.div>
         </AnimatePresence>

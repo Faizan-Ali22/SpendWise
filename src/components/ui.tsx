@@ -48,14 +48,14 @@ export function Tile({
   }
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      initial={{ opacity: 0, y: finePointer ? 18 : 10, scale: finePointer ? 0.97 : 1 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...soft, delay }}
+      transition={finePointer ? { ...soft, delay } : { duration: 0.22, ease: 'easeOut', delay: Math.min(delay, 0.12) }}
       whileTap={onClick ? { scaleX: 1.025, scaleY: 0.965 } : undefined}
-      onPointerMove={move}
-      onPointerLeave={leave}
+      onPointerMove={finePointer ? move : undefined}
+      onPointerLeave={finePointer ? leave : undefined}
       onClick={onClick}
-      style={{ rotateX: srx, rotateY: sry, transformPerspective: 900 }}
+      style={finePointer && tilt ? { rotateX: srx, rotateY: sry, transformPerspective: 900 } : undefined}
       className={`glass ${liquid ? 'liquid' : ''} p-5 ${onClick ? 'cursor-pointer select-none' : ''} ${className}`}
       {...rest}
     >
@@ -142,7 +142,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-black/65" onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
