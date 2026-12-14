@@ -65,7 +65,7 @@ export function Home() {
           </span>
           <span className="rounded-full bg-white/8 px-2.5 py-1 text-[11px] text-muted">{fmtDay(t)}</span>
         </div>
-        <motion.div key={bal.spendable} initial={{ scale: 0.92, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className={`figure mt-3 text-5xl md:text-6xl ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>
+        <motion.div key={bal.spendable} initial={{ scale: 0.92, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>
           {money(bal.spendable)}
         </motion.div>
         <div className="mt-1 text-sm text-muted">Everything you own: {money(bal.total)}</div>
