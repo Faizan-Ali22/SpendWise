@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
-import { useEffect, type ReactNode, type PointerEvent as RPE } from 'react'
+import { useEffect, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
@@ -124,6 +124,9 @@ export function Segmented<T extends string>({
 /** bottom sheet with drag-to-dismiss (deformable top edge) */
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const y = useMotionValue(0)
+  // Open one tick after mounting, so sheets created already open still slide in
+  const [shown, setShown] = useState(false)
+  useEffect(() => setShown(open), [open])
   const stretch = useTransform(y, [-120, 0, 300], [1.04, 1, 0.98])
   useEffect(() => {
     if (!open) return
@@ -141,7 +144,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   }
   return (
     createPortal(<AnimatePresence>
-      {open && (
+      {shown && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <motion.div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div
