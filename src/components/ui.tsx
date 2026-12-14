@@ -141,8 +141,8 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} />
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+          <motion.div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -180,7 +180,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
               </div>
             )}
           </motion.div>
-        </motion.div>
+        </div>
       )}
     </AnimatePresence>
   )
