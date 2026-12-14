@@ -132,7 +132,7 @@ function PlanEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
           Monthly salary
           <input className="field mt-1" inputMode="numeric" value={p.salary || ''} onChange={(e) => setP({ ...p, salary: n(e.target.value) })} />
         </label>
-        <div className="grid grid-cols-[1fr_6rem_6rem_1.5rem] items-center gap-2 text-xs">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,5rem)_minmax(0,5rem)_1.25rem] items-center gap-2 text-xs">
           <span />
           <input className="field !px-2 !py-1.5 text-center" value={p.nameA} onChange={(e) => setP({ ...p, nameA: e.target.value })} />
           <input className="field !px-2 !py-1.5 text-center" value={p.nameB} onChange={(e) => setP({ ...p, nameB: e.target.value })} />
@@ -220,10 +220,10 @@ export function Budget() {
         {period && ps ? (
           <>
             <Tile liquid onClick={() => setEditP(period)}>
-              <div className="flex items-center gap-4">
-                <Ring value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0} size={120} stroke={12}>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <Ring value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 104 : 120} stroke={window.innerWidth < 400 ? 10 : 12}>
                   <div>
-                    <div className="figure text-xl">{money(ps.remaining)}</div>
+                    <div className="figure whitespace-nowrap text-[clamp(.95rem,4.4vw,1.25rem)]">{money(ps.remaining)}</div>
                     <div className="text-[10px] text-muted">left</div>
                   </div>
                 </Ring>
@@ -324,15 +324,15 @@ export function Budget() {
           <div className="mb-4 grid grid-cols-3 gap-2 text-center">
             <div>
               <div className="tile-label">Salary</div>
-              <div className="figure mt-1 text-lg">{money(plan.salary)}</div>
+              <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)]">{money(plan.salary)}</div>
             </div>
             <div>
               <div className="tile-label">Planned</div>
-              <div className={`figure mt-1 text-lg ${planTotal > plan.salary ? 'text-rose-300' : ''}`}>{money(planTotal)}</div>
+              <div className={`figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] ${planTotal > plan.salary ? 'text-rose-300' : ''}`}>{money(planTotal)}</div>
             </div>
             <div>
               <div className="tile-label">Spent</div>
-              <div className="figure mt-1 text-lg">{money(mt.expense)}</div>
+              <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)]">{money(mt.expense)}</div>
             </div>
           </div>
           {plan.salary === 0 && planTotal === 0 ? (

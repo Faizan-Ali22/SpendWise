@@ -1,6 +1,6 @@
 const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 export const money = (n: number, sign = false) => {
-  const s = `Rs ${nf.format(Math.abs(Math.round(n)))}`
+  const s = `Rs\u00a0${nf.format(Math.abs(Math.round(n)))}`
   if (n < 0) return `-${s}`
   return sign && n > 0 ? `+${s}` : s
 }

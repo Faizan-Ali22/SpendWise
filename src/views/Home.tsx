@@ -100,8 +100,8 @@ export function Home() {
       {/* Budget-until tile */}
       <Tile className="col-span-2" delay={0.05} onClick={() => go('budget')}>
         {ps && period ? (
-          <div className="flex items-center gap-4">
-            <Ring value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0} size={104}>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Ring value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 80 : 104} stroke={window.innerWidth < 400 ? 8 : 10}>
               <div>
                 <div className="figure text-lg leading-tight">{ps.daysLeft}</div>
                 <div className="text-[10px] text-muted">{ps.daysLeft === 1 ? 'day left' : 'days left'}</div>
@@ -109,7 +109,7 @@ export function Home() {
             </Ring>
             <div className="min-w-0 flex-1">
               <div className="tile-label">{period.name}</div>
-              <div className={`figure mt-1 text-3xl ${ps.remaining < 0 ? 'text-rose-300' : ''}`}>{money(ps.remaining)}</div>
+              <div className={`figure mt-1 whitespace-nowrap text-[clamp(1.5rem,7.5vw,1.875rem)] ${ps.remaining < 0 ? 'text-rose-300' : ''}`}>{money(ps.remaining)}</div>
               <div className="text-xs text-muted">
                 left of {money(ps.total)} · {fmtShort(period.start)} to {fmtShort(period.end)}
               </div>

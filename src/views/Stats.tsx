@@ -58,18 +58,18 @@ export function Stats() {
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-3 md:col-span-2">
-        <Tile className="!p-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:col-span-2">
+        <Tile className="!p-3 sm:!p-4">
           <div className="tile-label">In</div>
-          <div className="figure mt-1 text-lg text-emerald-300 md:text-2xl">{money(tt.income)}</div>
+          <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] text-emerald-300 md:text-2xl">{money(tt.income)}</div>
         </Tile>
-        <Tile className="!p-4" delay={0.05}>
+        <Tile className="!p-3 sm:!p-4" delay={0.05}>
           <div className="tile-label">Out</div>
-          <div className="figure mt-1 text-lg md:text-2xl">{money(tt.expense)}</div>
+          <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] md:text-2xl">{money(tt.expense)}</div>
         </Tile>
-        <Tile className="!p-4" delay={0.1}>
+        <Tile className="!p-3 sm:!p-4" delay={0.1}>
           <div className="tile-label">Saved</div>
-          <div className={`figure mt-1 text-lg md:text-2xl ${tt.net < 0 ? 'text-rose-300' : 'text-cyan-200'}`}>{money(tt.net, true)}</div>
+          <div className={`figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] md:text-2xl ${tt.net < 0 ? 'text-rose-300' : 'text-cyan-200'}`}>{money(tt.net, true)}</div>
           {tt.income > 0 && <div className="text-[11px] text-muted">{pct(tt.net / tt.income)} of income</div>}
         </Tile>
       </div>
