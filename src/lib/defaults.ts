@@ -22,7 +22,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
 ]
 
 export const DEFAULT_ACCOUNTS: Account[] = [
-  { id: 'main', name: 'Main Account', kind: 'bank', color: '#8b5cf6', spendable: true },
+  { id: 'main', name: 'Main Account', kind: 'bank', color: '#3b82f6', spendable: true },
   { id: 'cash', name: 'Cash', kind: 'cash', color: '#34d399', spendable: true },
   { id: 'savings', name: 'Savings', kind: 'savings', color: '#22d3ee', spendable: false },
 ]

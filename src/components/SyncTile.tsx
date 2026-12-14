@@ -78,7 +78,7 @@ export function SyncTile({ delay = 0 }: { delay?: number }) {
       {on ? (
         <>
           <div className="flex items-center gap-2 rounded-2xl bg-white/[.05] px-4 py-3">
-            <KeyRound size={16} className="shrink-0 text-violet-300" />
+            <KeyRound size={16} className="shrink-0 text-cyan-300" />
             <span className="figure flex-1 font-mono text-[15px] tracking-wider">{show ? sync.code : '••••-••••-••••-' + sync.code!.slice(-4)}</span>
             <button type="button" onClick={() => setShow((v) => !v)} className="p-1 text-muted" aria-label={show ? 'Hide code' : 'Show code'}>
               {show ? <EyeOff size={16} /> : <Eye size={16} />}

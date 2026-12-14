@@ -255,7 +255,7 @@ export function Budget() {
                     <div key={l.id}>
                       <div className="mb-1 flex items-center justify-between text-sm">
                         <span className="flex items-center gap-1.5">
-                          {l.fixed && <Lock size={12} className="text-violet-300" />}
+                          {l.fixed && <Lock size={12} className="text-cyan-300" />}
                           {l.label}
                         </span>
                         <span>

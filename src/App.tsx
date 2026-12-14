@@ -35,7 +35,7 @@ function Toasts() {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -20, opacity: 0, scale: 0.9 }}
             transition={springy}
-            className="liquid pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-[#141127]/70 py-2.5 pl-4 pr-2 text-sm"
+            className="liquid pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-[#0c1824]/70 py-2.5 pl-4 pr-2 text-sm"
           >
             <span className="flex-1">{t.text}</span>
             {t.undo ? (
@@ -79,12 +79,12 @@ function Shell() {
         <header className="mb-5 flex items-center justify-between">
           <motion.h1 key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="figure text-3xl md:text-4xl">
             {tab === 'home' ? (
-              <span className="bg-gradient-to-r from-violet-200 via-cyan-200 to-emerald-200 bg-clip-text text-transparent">SpendWise</span>
+              <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-teal-200 bg-clip-text text-transparent">SpendWise</span>
             ) : (
               TITLES[tab]
             )}
           </motion.h1>
-          <Press onClick={() => openEditor()} className="hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-black md:flex" style={{ background: 'linear-gradient(135deg,#c4b5fd,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7)' }}>
+          <Press onClick={() => openEditor()} className="hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-black md:flex" style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7)' }}>
             <Plus size={16} /> Add entry
           </Press>
         </header>
@@ -97,7 +97,7 @@ function Shell() {
 
       {/* floating liquid-glass dock */}
       <nav className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
-        <div className="liquid liquid-spin flex items-center gap-1 rounded-[30px] bg-[#0e0b1d]/40 p-1.5">
+        <div className="liquid liquid-spin flex items-center gap-1 rounded-[30px] bg-[#07111c]/40 p-1.5">
           {TABS.slice(0, 2).map((t) => (
             <NavBtn key={t.id} t={t} active={tab === t.id} onClick={() => go(t.id)} />
           ))}
@@ -105,7 +105,7 @@ function Shell() {
             onClick={() => openEditor()}
             aria-label="Add entry"
             className="mx-1 grid h-14 w-14 place-items-center rounded-[22px] text-black"
-            style={{ background: 'linear-gradient(135deg,#c4b5fd,#67e8f9 60%,#6ee7b7)', boxShadow: 'inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(8,145,178,.35), 0 12px 30px -8px rgba(103,232,249,.65)' }}
+            style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9 60%,#5eead4)', boxShadow: 'inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(8,145,178,.35), 0 12px 30px -8px rgba(103,232,249,.65)' }}
           >
             <Plus size={26} strokeWidth={2.6} />
           </Press>
@@ -129,7 +129,7 @@ function NavBtn({ t, active, onClick }: { t: (typeof TABS)[number]; active: bool
           layoutId="dock-blob"
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           className="absolute inset-0 rounded-[20px]"
-          style={{ background: 'radial-gradient(120% 120% at 50% 0%, rgba(255,255,255,.28), rgba(167,139,250,.18) 60%, rgba(255,255,255,.04))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12)' }}
+          style={{ background: 'radial-gradient(120% 120% at 50% 0%, rgba(255,255,255,.28), rgba(59,130,246,.18) 60%, rgba(255,255,255,.04))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12)' }}
         />
       )}
       <span className="relative flex flex-col items-center">

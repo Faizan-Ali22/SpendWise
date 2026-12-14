@@ -118,7 +118,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
     onClose()
   }
 
-  const tone = type === 'income' ? '#34d399' : type === 'transfer' ? '#22d3ee' : '#f5f3ff'
+  const tone = type === 'income' ? '#34d399' : type === 'transfer' ? '#22d3ee' : '#effaff'
 
   return (
     <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}>
@@ -132,9 +132,9 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
             setParent(undefined)
           }}
           options={[
-            { value: 'expense', label: 'Expense', tone: 'linear-gradient(135deg,rgba(251,113,133,.6),rgba(167,139,250,.4))' },
+            { value: 'expense', label: 'Expense', tone: 'linear-gradient(135deg,rgba(251,113,133,.6),rgba(59,130,246,.4))' },
             { value: 'income', label: 'Income', tone: 'linear-gradient(135deg,rgba(52,211,153,.6),rgba(34,211,238,.35))' },
-            { value: 'transfer', label: 'Transfer', tone: 'linear-gradient(135deg,rgba(34,211,238,.6),rgba(167,139,250,.35))' },
+            { value: 'transfer', label: 'Transfer', tone: 'linear-gradient(135deg,rgba(34,211,238,.6),rgba(59,130,246,.35))' },
           ]}
         />
       )}
@@ -257,7 +257,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { 
         <Press
           onClick={save}
           className="h-14 flex-1 rounded-2xl text-lg font-bold text-black"
-          style={{ background: 'linear-gradient(135deg,#c4b5fd,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
+          style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
         >
           {initial ? 'Save' : 'Add'}
         </Press>

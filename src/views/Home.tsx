@@ -124,7 +124,7 @@ export function Home() {
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <Sparkles className="text-violet-300" />
+            <Sparkles className="text-cyan-300" />
             <div className="flex-1">
               <div className="font-semibold">Set a budget until payday</div>
               <div className="text-xs text-muted">See how much you can spend each day.</div>
@@ -237,7 +237,7 @@ export function Home() {
       <Tile className="col-span-2 md:col-span-4" delay={0.35} tilt={false}>
         <div className="mb-1 flex items-center justify-between">
           <span className="tile-label">Recent</span>
-          <Press onClick={() => go('activity')} className="text-xs text-violet-200">
+          <Press onClick={() => go('activity')} className="text-xs text-cyan-200">
             See all
           </Press>
         </div>

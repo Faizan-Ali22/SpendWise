@@ -88,8 +88,8 @@ export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: 
                   : over
                     ? 'linear-gradient(180deg,#fb7185,#be123c)'
                     : d.date === todayIso
-                      ? 'linear-gradient(180deg,#67e8f9,#0891b2)'
-                      : 'linear-gradient(180deg,#c4b5fd,#7c3aed)',
+                      ? 'linear-gradient(180deg,#a5f3fc,#06b6d4)'
+                      : 'linear-gradient(180deg,#93c5fd,#1d4ed8)',
                 opacity: sel === null || sel === i ? 1 : 0.4,
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.4)',
               }}

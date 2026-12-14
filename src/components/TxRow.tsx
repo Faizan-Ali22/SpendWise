@@ -37,7 +37,7 @@ export function TxRow({ t, cat, acc, toAcc, onOpen, onDelete }: { t: Transaction
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 truncate font-medium">
             <span className="truncate">{title}</span>
-            {t.recurringId && <Repeat size={12} className="shrink-0 text-violet-300" />}
+            {t.recurringId && <Repeat size={12} className="shrink-0 text-cyan-300" />}
           </div>
           <div className="truncate text-xs text-muted">
             {sub}

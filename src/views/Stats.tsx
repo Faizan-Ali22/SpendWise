@@ -79,7 +79,7 @@ export function Stats() {
           <AnimatePresence mode="wait">
             {drill ? (
               <motion.div key="d" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
-                <Press onClick={() => (setDrill(null), setPicked(null))} className="flex items-center gap-1 text-sm text-violet-200">
+                <Press onClick={() => (setDrill(null), setPicked(null))} className="flex items-center gap-1 text-sm text-cyan-200">
                   <ArrowLeft size={14} /> {drillCat?.icon} {drillCat?.name}
                 </Press>
               </motion.div>
@@ -152,7 +152,7 @@ export function Stats() {
               const oneoff = all.filter((s) => s.id === 'oneoff').reduce((a, b) => a + b.value, 0)
               const daily = tt.expense - fixed - oneoff
               const rows = [
-                { l: 'Bills, family & subscriptions', v: fixed, c: '#a78bfa' },
+                { l: 'Bills, family & subscriptions', v: fixed, c: '#60a5fa' },
                 { l: 'Everyday (food, commute, misc)', v: daily, c: '#fb923c' },
                 { l: 'One-off purchases & fees', v: oneoff, c: '#facc15' },
               ]

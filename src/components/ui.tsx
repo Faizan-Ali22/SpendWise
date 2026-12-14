@@ -108,7 +108,7 @@ export function Segmented<T extends string>({
               transition={springy}
               className="absolute inset-0 -z-10 rounded-full"
               style={{
-                background: o.tone ?? 'linear-gradient(135deg,rgba(167,139,250,.55),rgba(34,211,238,.35))',
+                background: o.tone ?? 'linear-gradient(135deg,rgba(59,130,246,.55),rgba(34,211,238,.35))',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px -6px rgba(0,0,0,.6)',
               }}
             />
@@ -155,7 +155,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="glass relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none bg-[#110e22]/80 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
+            className="glass relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none bg-[#0a1520]/80 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
           >
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/25" />
             {title && (
@@ -182,7 +182,7 @@ export function Ring({ value, size = 92, stroke = 10, color = 'url(#ringGrad)', 
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#a78bfa" />
+            <stop offset="0" stopColor="#3b82f6" />
             <stop offset="1" stopColor="#22d3ee" />
           </linearGradient>
         </defs>
@@ -215,7 +215,7 @@ export function Bar({ value, color, className = '' }: { value: number; color?: s
         animate={{ width: `${Math.min(100, value * 100)}%` }}
         transition={{ type: 'spring', stiffness: 90, damping: 18 }}
         style={{
-          background: over ? 'linear-gradient(90deg,#fb7185,#f43f5e)' : color ?? 'linear-gradient(90deg,#a78bfa,#22d3ee)',
+          background: over ? 'linear-gradient(90deg,#fb7185,#f43f5e)' : color ?? 'linear-gradient(90deg,#3b82f6,#22d3ee)',
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45)',
         }}
       />
@@ -226,9 +226,9 @@ export function Bar({ value, color, className = '' }: { value: number; color?: s
 export function Background() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="blob" style={{ width: '55vmax', height: '55vmax', left: '-15vmax', top: '-20vmax', background: 'radial-gradient(circle,#7c3aed,transparent 65%)', animation: 'drift1 22s ease-in-out infinite' }} />
+      <div className="blob" style={{ width: '55vmax', height: '55vmax', left: '-15vmax', top: '-20vmax', background: 'radial-gradient(circle,#1d4ed8,transparent 65%)', animation: 'drift1 22s ease-in-out infinite' }} />
       <div className="blob" style={{ width: '45vmax', height: '45vmax', right: '-15vmax', top: '15vh', background: 'radial-gradient(circle,#0891b2,transparent 65%)', animation: 'drift2 26s ease-in-out infinite' }} />
-      <div className="blob" style={{ width: '40vmax', height: '40vmax', left: '20vw', bottom: '-20vmax', background: 'radial-gradient(circle,#db2777,transparent 65%)', opacity: 0.35, animation: 'drift3 30s ease-in-out infinite' }} />
+      <div className="blob" style={{ width: '40vmax', height: '40vmax', left: '20vw', bottom: '-20vmax', background: 'radial-gradient(circle,#0d9488,transparent 65%)', opacity: 0.35, animation: 'drift3 30s ease-in-out infinite' }} />
       <div className="noise" />
     </div>
   )
