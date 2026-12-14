@@ -1,0 +1,239 @@
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
+import { useEffect, type ReactNode, type PointerEvent as RPE } from 'react'
+import { X } from 'lucide-react'
+
+export const springy = { type: 'spring', stiffness: 520, damping: 26, mass: 0.7 } as const
+export const soft = { type: 'spring', stiffness: 260, damping: 28 } as const
+
+const finePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches
+
+/** Glass bento tile: pointer spotlight, gentle 3D tilt, squishy press when clickable */
+export function Tile({
+  children,
+  className = '',
+  onClick,
+  tilt = true,
+  delay = 0,
+  liquid = false,
+  ...rest
+}: {
+  children: ReactNode
+  className?: string
+  onClick?: () => void
+  tilt?: boolean
+  delay?: number
+  liquid?: boolean
+} & Omit<HTMLMotionProps<'div'>, 'children' | 'onClick'>) {
+  const rx = useMotionValue(0)
+  const ry = useMotionValue(0)
+  const srx = useSpring(rx, { stiffness: 200, damping: 18 })
+  const sry = useSpring(ry, { stiffness: 200, damping: 18 })
+  const move = (e: RPE<HTMLDivElement>) => {
+    const el = e.currentTarget
+    const r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width
+    const y = (e.clientY - r.top) / r.height
+    el.style.setProperty('--mx', `${x * 100}%`)
+    el.style.setProperty('--my', `${y * 100}%`)
+    el.style.setProperty('--spot', '1')
+    if (tilt && finePointer) {
+      ry.set((x - 0.5) * 7)
+      rx.set(-(y - 0.5) * 7)
+    }
+  }
+  const leave = (e: RPE<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty('--spot', '0')
+    rx.set(0)
+    ry.set(0)
+  }
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ ...soft, delay }}
+      whileTap={onClick ? { scaleX: 1.025, scaleY: 0.965 } : undefined}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      onClick={onClick}
+      style={{ rotateX: srx, rotateY: sry, transformPerspective: 900 }}
+      className={`glass ${liquid ? 'liquid' : ''} p-5 ${onClick ? 'cursor-pointer select-none' : ''} ${className}`}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/** tactile button: squashes on press, springs back */
+export function Press({ className = '', children, ...rest }: HTMLMotionProps<'button'>) {
+  return (
+    <motion.button
+      type="button"
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scaleX: 1.08, scaleY: 0.88, transition: { type: 'spring', stiffness: 700, damping: 15 } }}
+      transition={springy}
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.button>
+  )
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  id,
+  className = '',
+}: {
+  value: T
+  options: { value: T; label: ReactNode; tone?: string }[]
+  onChange: (v: T) => void
+  id: string
+  className?: string
+}) {
+  return (
+    <div className={`liquid relative flex rounded-full p-1 ${className}`}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          className={`relative z-10 flex-1 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${value === o.value ? 'text-white' : 'text-white/55'}`}
+        >
+          {value === o.value && (
+            <motion.span
+              layoutId={`seg-${id}`}
+              transition={springy}
+              className="absolute inset-0 -z-10 rounded-full"
+              style={{
+                background: o.tone ?? 'linear-gradient(135deg,rgba(167,139,250,.55),rgba(34,211,238,.35))',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px -6px rgba(0,0,0,.6)',
+              }}
+            />
+          )}
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** bottom sheet with drag-to-dismiss (deformable top edge) */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
+  const y = useMotionValue(0)
+  const stretch = useTransform(y, [-120, 0, 300], [1.04, 1, 0.98])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open, onClose])
+  const end = (_: unknown, i: PanInfo) => {
+    if (i.offset.y > 120 || i.velocity.y > 600) onClose()
+  }
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.08, bottom: 0.7 }}
+            onDragEnd={end}
+            style={{ y, scaleY: stretch, transformOrigin: 'bottom' }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+            className="glass relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none bg-[#110e22]/80 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
+          >
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/25" />
+            {title && (
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="figure text-xl">{title}</h2>
+                <Press onClick={onClose} className="liquid grid h-9 w-9 place-items-center rounded-full" aria-label="Close">
+                  <X size={18} />
+                </Press>
+              </div>
+            )}
+            <div onPointerDown={(e) => e.stopPropagation()}>{children}</div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+export function Ring({ value, size = 92, stroke = 10, color = 'url(#ringGrad)', children }: { value: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
+  const r = (size - stroke) / 2
+  const v = Math.max(0, Math.min(1, value))
+  return (
+    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#a78bfa" />
+            <stop offset="1" stopColor="#22d3ee" />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.08)" strokeWidth={stroke} fill="none" />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: v }}
+          transition={{ type: 'spring', stiffness: 60, damping: 16 }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  )
+}
+
+export function Bar({ value, color, className = '' }: { value: number; color?: string; className?: string }) {
+  const over = value > 1
+  return (
+    <div className={`h-2.5 overflow-hidden rounded-full bg-white/8 ${className}`}>
+      <motion.div
+        className="h-full rounded-full"
+        initial={{ width: 0 }}
+        animate={{ width: `${Math.min(100, value * 100)}%` }}
+        transition={{ type: 'spring', stiffness: 90, damping: 18 }}
+        style={{
+          background: over ? 'linear-gradient(90deg,#fb7185,#f43f5e)' : color ?? 'linear-gradient(90deg,#a78bfa,#22d3ee)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45)',
+        }}
+      />
+    </div>
+  )
+}
+
+export function Background() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="blob" style={{ width: '55vmax', height: '55vmax', left: '-15vmax', top: '-20vmax', background: 'radial-gradient(circle,#7c3aed,transparent 65%)', animation: 'drift1 22s ease-in-out infinite' }} />
+      <div className="blob" style={{ width: '45vmax', height: '45vmax', right: '-15vmax', top: '15vh', background: 'radial-gradient(circle,#0891b2,transparent 65%)', animation: 'drift2 26s ease-in-out infinite' }} />
+      <div className="blob" style={{ width: '40vmax', height: '40vmax', left: '20vw', bottom: '-20vmax', background: 'radial-gradient(circle,#db2777,transparent 65%)', opacity: 0.35, animation: 'drift3 30s ease-in-out infinite' }} />
+      <div className="noise" />
+    </div>
+  )
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="py-8 text-center text-sm text-muted">{children}</div>
+}

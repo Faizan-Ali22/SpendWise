@@ -1,0 +1,267 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Delete, Trash2 } from 'lucide-react'
+import { useStore } from '../lib/store'
+import type { Transaction, TxType } from '../lib/types'
+import { nowTime, today } from '../lib/dates'
+import { money, uid } from '../lib/format'
+import { noteMemory } from '../lib/calc'
+import { Press, Segmented, Sheet, springy } from './ui'
+
+type Editable = Exclude<TxType, 'adjustment'>
+
+export function TxEditor({ open, onClose, initial, defaultType = 'expense' }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable }) {
+  const { data, saveTx, deleteTx, toast } = useStore()
+  const isAdj = initial?.type === 'adjustment'
+  const [type, setType] = useState<TxType>(defaultType)
+  const [amt, setAmt] = useState('')
+  const [cat, setCat] = useState<string | undefined>()
+  const [parent, setParent] = useState<string | undefined>()
+  const [acc, setAcc] = useState('')
+  const [toAcc, setToAcc] = useState('')
+  const [date, setDate] = useState(today())
+  const [time, setTime] = useState(nowTime())
+  const [note, setNote] = useState('')
+  const [shake, setShake] = useState(0)
+
+  const accounts = data.accounts.filter((a) => !a.archived)
+  const cats = data.categories
+  const idx = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
+
+  useEffect(() => {
+    if (!open) return
+    const t = initial
+    setType(t?.type ?? defaultType)
+    setAmt(t ? String(t.amount) : '')
+    setCat(t?.categoryId)
+    setParent(t?.categoryId ? (idx.get(t.categoryId)?.parentId ?? t.categoryId) : undefined)
+    setAcc(t?.accountId ?? accounts.find((a) => a.spendable)?.id ?? accounts[0]?.id ?? '')
+    setToAcc(t?.toAccountId ?? accounts.find((a) => !a.spendable)?.id ?? '')
+    setDate(t?.date ?? today())
+    setTime(t?.time ?? nowTime())
+    setNote(t?.note ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial])
+
+  const kind = type === 'income' ? 'income' : 'expense'
+  const parents = cats.filter((c) => c.kind === kind && !c.parentId)
+  const kids = parent ? cats.filter((c) => c.parentId === parent) : []
+
+  const memory = useMemo(() => noteMemory(data.transactions), [data.transactions])
+  const suggestions = useMemo(() => {
+    const q = note.trim().toLowerCase()
+    const pool = memory.filter((m) => m.tx.type === type)
+    if (!q) return pool.slice(0, 6)
+    return pool.filter((m) => m.tx.note.toLowerCase().includes(q) && m.tx.note.toLowerCase() !== q).slice(0, 5)
+  }, [memory, note, type])
+
+  const pickSuggestion = (t: Transaction) => {
+    setNote(t.note)
+    if (t.categoryId) {
+      setCat(t.categoryId)
+      setParent(idx.get(t.categoryId)?.parentId ?? t.categoryId)
+    }
+    setAcc(t.accountId)
+    if (!amt) setAmt(String(t.amount))
+  }
+
+  const key = (k: string) => {
+    setAmt((a) => {
+      if (k === 'back') return a.slice(0, -1)
+      if (k === '-') return a.startsWith('-') ? a.slice(1) : `-${a}`
+      if (k === '.') return a.includes('.') ? a : (a || '0') + '.'
+      if (a.replace('-', '').length >= 9) return a
+      if (a === '0') return k
+      return a + k
+    })
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
+      if (/^[0-9]$/.test(e.key)) key(e.key)
+      else if (e.key === '.') key('.')
+      else if (e.key === 'Backspace') key('back')
+      else if (e.key === 'Enter') save()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const value = Number(amt)
+  const fail = (msg: string) => {
+    setShake((s) => s + 1)
+    toast(msg)
+  }
+
+  function save() {
+    if (!Number.isFinite(value) || value === 0 || (!isAdj && value < 0)) return fail('Enter an amount')
+    if (type !== 'transfer' && !isAdj && !cat) return fail('Pick a category')
+    if (type === 'transfer' && (!toAcc || toAcc === acc)) return fail('Pick two different accounts')
+    const t: Transaction = {
+      id: initial?.id ?? uid(),
+      type,
+      amount: Math.round(value * 100) / 100,
+      date,
+      time,
+      note: note.trim(),
+      accountId: acc,
+      categoryId: type === 'transfer' || isAdj ? undefined : cat,
+      toAccountId: type === 'transfer' ? toAcc : undefined,
+      recurringId: initial?.recurringId,
+      createdAt: initial?.createdAt ?? Date.now(),
+    }
+    saveTx(t)
+    toast(initial ? 'Saved' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} added: ${money(t.amount)}`)
+    onClose()
+  }
+
+  const tone = type === 'income' ? '#34d399' : type === 'transfer' ? '#22d3ee' : '#f5f3ff'
+
+  return (
+    <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}>
+      {!isAdj && (
+        <Segmented
+          id="txtype"
+          value={type as Editable}
+          onChange={(v) => {
+            setType(v)
+            setCat(undefined)
+            setParent(undefined)
+          }}
+          options={[
+            { value: 'expense', label: 'Expense', tone: 'linear-gradient(135deg,rgba(251,113,133,.6),rgba(167,139,250,.4))' },
+            { value: 'income', label: 'Income', tone: 'linear-gradient(135deg,rgba(52,211,153,.6),rgba(34,211,238,.35))' },
+            { value: 'transfer', label: 'Transfer', tone: 'linear-gradient(135deg,rgba(34,211,238,.6),rgba(167,139,250,.35))' },
+          ]}
+        />
+      )}
+
+      <motion.div key={shake} animate={shake ? { x: [0, -12, 10, -6, 4, 0] } : {}} transition={{ duration: 0.4 }} className="my-5 text-center">
+        <div className="text-xs text-muted">{isAdj ? 'Amount (use − to lower the balance)' : 'Amount'}</div>
+        <div className="figure text-5xl" style={{ color: tone }}>
+          <span className="mr-1 text-2xl text-white/40">Rs</span>
+          {amt ? Number(amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (amt.endsWith('.') ? '.' : '') : <span className="text-white/25">0</span>}
+        </div>
+      </motion.div>
+
+      {/* categories */}
+      {type !== 'transfer' && !isAdj && (
+        <div className="mb-4">
+          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {parents.map((c) => {
+              const on = parent === c.id
+              return (
+                <Press
+                  key={c.id}
+                  onClick={() => {
+                    setParent(c.id)
+                    const children = cats.filter((k) => k.parentId === c.id)
+                    setCat(children.length ? (children.some((k) => k.id === cat) ? cat : undefined) : c.id)
+                  }}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 text-sm ${on ? 'liquid text-white' : 'bg-white/5 text-white/70'}`}
+                  style={on ? { boxShadow: `0 0 0 1px ${c.color}, 0 8px 24px -10px ${c.color}` } : undefined}
+                >
+                  <span>{c.icon}</span>
+                  <span className="whitespace-nowrap">{c.name}</span>
+                </Press>
+              )
+            })}
+          </div>
+          <AnimatePresence initial={false}>
+            {kids.length > 0 && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={springy} className="overflow-hidden">
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {kids.map((c) => (
+                    <Press
+                      key={c.id}
+                      onClick={() => setCat(c.id)}
+                      className={`rounded-xl px-3 py-1.5 text-sm ${cat === c.id ? 'bg-white/90 font-semibold text-black' : 'bg-white/5 text-white/70'}`}
+                    >
+                      {c.icon} {c.name}
+                    </Press>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* accounts */}
+      <div className="mb-4 flex items-center gap-2">
+        <select className="field" value={acc} onChange={(e) => setAcc(e.target.value)} aria-label="Account">
+          {accounts.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        {type === 'transfer' && (
+          <>
+            <ArrowRight className="shrink-0 text-white/50" size={18} />
+            <select className="field" value={toAcc} onChange={(e) => setToAcc(e.target.value)} aria-label="To account">
+              <option value="">To…</option>
+              {accounts
+                .filter((a) => a.id !== acc)
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+            </select>
+          </>
+        )}
+      </div>
+
+      <input className="field mb-2" placeholder="Note (e.g. Metro to office)" value={note} onChange={(e) => setNote(e.target.value)} />
+      {!isAdj && suggestions.length > 0 && (
+        <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
+          {suggestions.map((s) => (
+            <Press key={s.tx.id} onClick={() => pickSuggestion(s.tx)} className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
+              {s.tx.note} · {money(s.tx.amount)}
+            </Press>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value || today())} aria-label="Date" />
+        <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" />
+      </div>
+
+      {/* tactile keypad */}
+      <div className="grid grid-cols-3 gap-2">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', isAdj ? '-' : '.', '0', 'back'].map((k) => (
+          <Press key={k} onClick={() => key(k)} className="liquid h-14 rounded-2xl text-xl font-semibold" aria-label={k === 'back' ? 'Backspace' : k}>
+            {k === 'back' ? <Delete className="mx-auto" size={22} /> : k === '-' ? '±' : k}
+          </Press>
+        ))}
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        {initial && (
+          <Press
+            onClick={() => {
+              deleteTx(initial.id)
+              onClose()
+            }}
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-rose-500/15 text-rose-300"
+            aria-label="Delete"
+          >
+            <Trash2 size={20} />
+          </Press>
+        )}
+        <Press
+          onClick={save}
+          className="h-14 flex-1 rounded-2xl text-lg font-bold text-black"
+          style={{ background: 'linear-gradient(135deg,#c4b5fd,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
+        >
+          {initial ? 'Save' : 'Add'}
+        </Press>
+      </div>
+    </Sheet>
+  )
+}
