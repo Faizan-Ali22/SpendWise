@@ -142,7 +142,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/65" onClick={onClose} />
+          <div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -155,7 +155,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="glass relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none bg-[#0a1520]/80 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
+            className="glass sheet relative z-10 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-[28px]"
           >
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/25" />
             {title && (
