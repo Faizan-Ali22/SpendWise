@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionContext, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
+import { AnimatePresence, MotionContext, useIsPresent, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
 import { useEffect, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -122,6 +122,12 @@ export function Segmented<T extends string>({
 }
 
 /** bottom sheet with drag-to-dismiss (deformable top edge) */
+// While a pop-up is closing, let taps reach the page underneath
+function SheetLayer({ children }: { children: ReactNode }) {
+  const present = useIsPresent()
+  return <div className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center ${present ? '' : 'pointer-events-none'}`}>{children}</div>
+}
+
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const y = useMotionValue(0)
   // Open one tick after mounting, so sheets created already open still slide in
@@ -146,7 +152,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     // Rendered at the top of the page; the slide-in is plain CSS so it never waits on the animation library
     createPortal(<MotionContext.Provider value={{}}><AnimatePresence>
       {shown && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+        <SheetLayer>
           <motion.div className="absolute inset-0 bg-[#02060b]/80" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div className="sheet-in relative z-10 flex w-full max-w-lg justify-center" exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
           <motion.div
@@ -183,7 +189,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
             )}
           </motion.div>
           </motion.div>
-        </div>
+        </SheetLayer>
       )}
     </AnimatePresence></MotionContext.Provider>, document.body)
   )
