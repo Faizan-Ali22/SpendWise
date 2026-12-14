@@ -164,3 +164,8 @@ select.field option { background: #0d1b29; }
 .ed-key { height: clamp(2.5rem, 6dvh, 3.5rem); }
 .ed-btn { height: clamp(2.9rem, 6.4dvh, 3.5rem); }
 .sheet .field { padding-top: clamp(7px, 1.2dvh, 12px); padding-bottom: clamp(7px, 1.2dvh, 12px); }
+
+/* Page switch fade. Plain CSS so pop-ups inside a page animate on their own */
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
