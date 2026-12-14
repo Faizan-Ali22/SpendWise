@@ -6,9 +6,9 @@ import { WEEKDAYS, fmtDay, nowTime, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
 import { download, toCSV, validate } from '../lib/io'
 import { upcoming } from '../lib/recurring'
-import { emptyData } from '../lib/defaults'
 import type { Account, Category, Recurring } from '../lib/types'
 import { Press, Segmented, Sheet, Tile } from '../components/ui'
+import { SyncTile } from '../components/SyncTile'
 
 const COLORS = ['#8b5cf6', '#22d3ee', '#34d399', '#f472b6', '#fb923c', '#facc15', '#60a5fa', '#f87171']
 
@@ -267,7 +267,7 @@ function CategorySheet({ onClose }: { onClose: () => void }) {
 }
 
 export function Settings() {
-  const { data, replaceAll, toast } = useStore()
+  const { data, replaceAll, eraseDevice, sync, toast } = useStore()
   const bal = balances(data)
   const [acc, setAcc] = useState<Account | null | undefined>(undefined)
   const [rec, setRec] = useState<Recurring | null | undefined>(undefined)
@@ -351,6 +351,8 @@ export function Settings() {
         )}
       </Tile>
 
+      <SyncTile delay={0.08} />
+
       <Tile tilt={false} delay={0.1}>
         <div className="tile-label mb-3">Your data</div>
         <div className="grid grid-cols-2 gap-2">
@@ -383,8 +385,8 @@ export function Settings() {
         </Press>
         <Press
           onClick={() => {
-            if (confirm('Erase everything on this device? Back up first if you want to keep it.')) {
-              replaceAll(emptyData())
+            if (confirm('Erase everything on this device? Sync is turned off here first, so your other devices keep their entries.')) {
+              eraseDevice()
               toast('Erased')
             }
           }}
@@ -399,7 +401,7 @@ export function Settings() {
           <ShieldCheck className="shrink-0 text-emerald-300" />
           <div className="text-sm text-muted">
             <p className="mb-2 font-semibold text-white">Private by design</p>
-            <p>Everything you enter stays in this browser on this device. Nothing is sent to a server. Back up now and then, because clearing your browser data clears SpendWise too.</p>
+            <p>{sync.code ? 'Your entries are kept in this browser and, locked with your sync code, in the sync copy. Without the code nobody can read them.' : 'Everything you enter stays in this browser on this device. Nothing is sent anywhere unless you turn on sync.'} Back up now and then, because clearing your browser data clears SpendWise on that device.</p>
             <p className="mt-2">
               {data.transactions.length} entries · {data.accounts.length} accounts
             </p>

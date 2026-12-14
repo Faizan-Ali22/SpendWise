@@ -17,7 +17,17 @@ A private, fast expense tracker with a glassy bento-grid interface. Log expenses
 
 ## Privacy
 
-All data stays in your browser's local storage on your device. Nothing is sent to a server, and no personal data is stored in this repository. Back up from **Settings → Back up (JSON)** now and then.
+All data stays in your browser's local storage on your device, and no personal data is stored in this repository. Back up from **Settings → Back up (JSON)** now and then.
+
+### Sync across devices (optional)
+
+**Settings → Sync across devices → Create a code** gives a 16-character code. Enter it on any other phone or browser with **I have a code** to share the same entries; there is no limit on devices.
+
+- The storage address and the encryption key are both derived from the code (PBKDF2-SHA256), so the code is the only secret.
+- Data is gzip-compressed and encrypted with AES-256-GCM in the browser before upload. The storage service ([textdb.dev](https://textdb.dev)) only sees ciphertext.
+- Each item is merged by its last edit time, deletions included, so edits made on different devices are combined instead of overwritten.
+- Every device keeps its own full copy, so the app keeps working offline and nothing is lost if the service is down.
+- Anyone with the code can read and change the entries, so keep it private.
 
 ## Stack
 
