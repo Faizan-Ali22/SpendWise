@@ -64,6 +64,8 @@ export interface BudgetLine {
   catchAll?: boolean
   /** fixed bills: reserved up front and not part of the daily allowance */
   fixed?: boolean
+  /** when the budget follows the balance: keep this amount as set instead of scaling it */
+  keep?: boolean
   amount: number
 }
 
@@ -74,6 +76,10 @@ export interface PeriodBudget {
   start: string
   end: string
   lines: BudgetLine[]
+  /** true = the old fixed total from the lines. Unset = follow the live balance while the period is running */
+  fixedTotal?: boolean
+  /** safety money left out of a balance-based budget (default 500) */
+  buffer?: number
 }
 
 export interface PlanLine {

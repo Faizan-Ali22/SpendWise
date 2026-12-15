@@ -3,7 +3,7 @@ import { Lock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { dailySpend, inRange, lineSpending, totals } from '../lib/calc'
-import { activePeriod, periodStats } from '../lib/period'
+import { activePeriod, bufferOf, DEFAULT_BUFFER, followsBalance, periodStats } from '../lib/period'
 import { addDays, diffDays, fmtShort, monthEnd, monthStart, today } from '../lib/dates'
 import { money, pct, uid } from '../lib/format'
 import type { BudgetLine, MonthlyPlan, PeriodBudget, PlanLine } from '../lib/types'
@@ -35,13 +35,16 @@ function CatPicker({ value, onChange }: { value: string[]; onChange: (v: string[
 }
 
 function PeriodEditor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial: PeriodBudget | null }) {
-  const { savePeriod, deletePeriod, toast } = useStore()
+  const { data, savePeriod, deletePeriod, toast } = useStore()
   const t = today()
   const [p, setP] = useState<PeriodBudget>(() =>
     initial ? structuredClone(initial) : { id: uid(), name: 'Until payday', start: t, end: addDays(t, 14), lines: [{ id: uid(), label: 'Everything', categoryIds: [], catchAll: true, amount: 0 }] },
   )
   const setLine = (id: string, patch: Partial<BudgetLine>) => setP({ ...p, lines: p.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) })
   const total = p.lines.reduce((s, l) => s + l.amount, 0)
+  const follow = followsBalance(p)
+  const preview = periodStats(p, data)
+  const runningNow = p.start <= t && p.end >= t
   return (
     <Sheet open={open} onClose={onClose} title={initial ? 'Edit budget' : 'New budget'}>
       <div className="space-y-3">
@@ -55,6 +58,44 @@ function PeriodEditor({ open, onClose, initial }: { open: boolean; onClose: () =
             To
             <input type="date" className="field mt-1" value={p.end} onChange={(e) => setP({ ...p, end: e.target.value })} />
           </label>
+        </div>
+        <div className="rounded-2xl bg-white/[.04] p-3">
+          <div className="mb-2 text-xs text-muted">How much is the budget?</div>
+          <Segmented
+            id="budget-mode"
+            value={follow ? 'live' : 'fixed'}
+            onChange={(v) => setP({ ...p, fixedTotal: v === 'fixed' ? true : undefined, buffer: v === 'live' ? bufferOf(p) : p.buffer })}
+            options={[
+              { value: 'live', label: 'What I have left' },
+              { value: 'fixed', label: 'Fixed amount' },
+            ]}
+          />
+          {follow ? (
+            <div className="mt-3 space-y-2">
+              <label className="flex items-center justify-between gap-3 text-sm">
+                <span>Minimum emergency</span>
+                <input
+                  className="field !w-28 !py-2 text-right"
+                  inputMode="numeric"
+                  value={p.buffer ?? DEFAULT_BUFFER}
+                  onChange={(e) => setP({ ...p, buffer: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
+                />
+              </label>
+              <p className="text-[11px] leading-relaxed text-faint">
+                Money you never go below. The budget is everything you own minus this, and it updates by itself whenever you add an entry or change a balance. You get a warning before an entry takes you under it. Bills stay kept aside. The other lines grow or shrink in the same proportion as the amounts you set, unless you tick Keep this amount.
+              </p>
+              {runningNow && (
+                <div className="flex justify-between rounded-xl bg-white/6 px-3 py-2 text-sm">
+                  <span className="text-muted">Left right now</span>
+                  <span className="figure">
+                    {money(preview.remaining)} · {money(Math.max(0, preview.perDay))}/day
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="mt-3 text-[11px] text-faint">The budget is the total of the lines below and stays the same.</p>
+          )}
         </div>
         {p.lines.map((l) => (
           <div key={l.id} className="rounded-2xl bg-white/[.04] p-3">
@@ -72,7 +113,15 @@ function PeriodEditor({ open, onClose, initial }: { open: boolean; onClose: () =
               <label className="flex items-center gap-1.5">
                 <input type="checkbox" checked={!!l.catchAll} onChange={(e) => setLine(l.id, { catchAll: e.target.checked, categoryIds: e.target.checked ? [] : l.categoryIds })} /> Everything else
               </label>
+              {follow && !l.fixed && (
+                <label className="flex items-center gap-1.5">
+                  <input type="checkbox" checked={!!l.keep} onChange={(e) => setLine(l.id, { keep: e.target.checked })} /> Keep this amount
+                </label>
+              )}
             </div>
+            {follow && runningNow && !l.fixed && !l.keep && (
+              <div className="mb-2 text-[11px] text-cyan-200/80">Right now: {money(preview.lines.find((x) => x.id === l.id)?.amount ?? 0)}</div>
+            )}
             {!l.catchAll && <CatPicker value={l.categoryIds} onChange={(v) => setLine(l.id, { categoryIds: v })} />}
           </div>
         ))}
@@ -80,8 +129,8 @@ function PeriodEditor({ open, onClose, initial }: { open: boolean; onClose: () =
           <Plus size={16} /> Add line
         </Press>
         <div className="flex justify-between px-1 text-sm">
-          <span className="text-muted">Total</span>
-          <span className="figure">{money(total)}</span>
+          <span className="text-muted">{follow && runningNow ? 'Budget right now' : 'Total'}</span>
+          <span className="figure">{money(follow && runningNow ? preview.total : total)}</span>
         </div>
         <div className="flex gap-2">
           {initial && (
@@ -238,6 +287,7 @@ export function Budget() {
                   <div className="text-sm">
                     Spent <span className="figure">{money(ps.spent)}</span> of {money(ps.total)}
                   </div>
+                  {ps.live && <div className="text-[11px] text-muted">Follows what you have left · minimum emergency {money(ps.buffer)}</div>}
                   {ps.state === 'live' && (
                     <div className="rounded-xl bg-white/8 px-2.5 py-1.5 text-xs">
                       <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.perDay))}</span> a day for everyday spending
@@ -249,7 +299,7 @@ export function Budget() {
             </Tile>
             <Tile delay={0.05}>
               <div className="space-y-3.5">
-                {period.lines.map((l) => {
+                {ps.lines.map((l) => {
                   const s = ps.perLine.get(l.id) ?? 0
                   return (
                     <div key={l.id}>

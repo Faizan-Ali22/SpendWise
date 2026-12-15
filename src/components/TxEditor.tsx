@@ -5,7 +5,8 @@ import { useStore } from '../lib/store'
 import type { Transaction, TxType } from '../lib/types'
 import { nowTime, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
-import { noteMemory } from '../lib/calc'
+import { balances, noteMemory } from '../lib/calc'
+import { activePeriod, bufferOf, DEFAULT_BUFFER } from '../lib/period'
 import { Press, Segmented, Sheet, springy } from './ui'
 
 type Editable = Exclude<TxType, 'adjustment'>
@@ -24,6 +25,9 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   const [note, setNote] = useState('')
   const [shake, setShake] = useState(0)
   const [showWhen, setShowWhen] = useState(false)
+  // "Minimum emergency" warning: shown once, then a second press saves anyway
+  const [lowWarn, setLowWarn] = useState<{ after: number; min: number } | null>(null)
+  useEffect(() => setLowWarn(null), [amt, type, acc, toAcc, open])
   const whenLabel = useMemo(() => {
     const [h, m] = time.split(':').map(Number)
     const t = `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
@@ -123,6 +127,17 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       recurringId: initial?.recurringId,
       createdAt: initial?.createdAt ?? Date.now(),
     }
+    if (!lowWarn) {
+      const period = activePeriod(data)
+      const min = period ? bufferOf(period) : DEFAULT_BUFFER
+      const before = balances(data).total
+      const after = balances({ ...data, transactions: [...data.transactions.filter((x) => x.id !== t.id), t] }).total
+      if (min > 0 && after < min && after < before) {
+        setLowWarn({ after, min })
+        setShake((s) => s + 1)
+        return
+      }
+    }
     saveTx(t)
     toast(initial ? 'Saved' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} added: ${money(t.amount)}`)
     onClose()
@@ -133,6 +148,12 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   return (
     <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}
       footer={
+      <>
+      {lowWarn && (
+        <div role="alert" className="mb-2 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-[13px] leading-snug text-amber-100">
+          This leaves you with {money(lowWarn.after)}, under your minimum emergency of {money(lowWarn.min)}. Press again if you still want to add it.
+        </div>
+      )}
       <div className="flex gap-2">
         {initial && (
           <Press
@@ -151,9 +172,10 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
           className="ed-btn flex-1 rounded-2xl text-lg font-bold text-black"
           style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7), 0 14px 30px -12px rgba(103,232,249,.7)' }}
         >
-          {initial ? 'Save' : 'Add'}
+          {lowWarn ? (initial ? 'Save anyway' : 'Add anyway') : initial ? 'Save' : 'Add'}
         </Press>
       </div>
+      </>
       }
     >
       {!isAdj && (

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Flame, Sparkles, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Flame, ShieldAlert, Sparkles, Wallet } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
-import { activePeriod, periodStats } from '../lib/period'
+import { activePeriod, bufferOf, DEFAULT_BUFFER, periodStats } from '../lib/period'
 import { addDays, daysInMonth, fmtDay, fmtMonth, fmtShort, monthEnd, monthKey, monthStart, today } from '../lib/dates'
 import { money, pct, uid } from '../lib/format'
 import { upcoming } from '../lib/recurring'
@@ -53,12 +53,26 @@ export function Home() {
     toast(`Added ${note}: ${money(x.amount)}`, () => deleteTx(x.id))
   }
 
+  const minEmergency = period ? bufferOf(period) : DEFAULT_BUFFER
+  const underMin = minEmergency > 0 && data.transactions.length > 0 && bal.total < minEmergency
+
   const allowLeft = ps ? ps.todayAllowance - ps.todayFlexSpent : 0
   const fixedLines = period ? period.lines.filter((l) => l.fixed) : []
   const keptFor = fixedLines.length === 1 ? fixedLines[0].label.replace(/\s*\(.*?\)/g, '').trim() || 'bills' : 'bills'
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      {underMin && (
+        <div role="alert" className="col-span-2 flex items-start gap-3 rounded-3xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 md:col-span-4">
+          <ShieldAlert size={20} className="mt-0.5 shrink-0 text-amber-300" />
+          <div className="text-sm leading-snug">
+            <div className="font-semibold text-amber-100">You're under your minimum emergency</div>
+            <div className="text-amber-100/75">
+              You have {money(bal.total)} and your rule is to keep at least {money(minEmergency)}. Hold off on anything that isn't essential.
+            </div>
+          </div>
+        </div>
+      )}
       {/* Balance hero */}
       <Tile liquid className="col-span-2 md:row-span-2 md:p-7" delay={0}>
         <div className="flex items-center justify-between">
