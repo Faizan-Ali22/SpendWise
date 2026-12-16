@@ -29,6 +29,9 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   // "Minimum emergency" warning: shown once, then a second press saves anyway
   const [lowWarn, setLowWarn] = useState<{ after: number; min: number } | null>(null)
   useEffect(() => setLowWarn(null), [amt, type, acc, toAcc, open])
+  // Why Add didn't save, shown right above the button until something changes
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => setErr(null), [amt, type, cat, acc, toAcc, open])
   const whenLabel = useMemo(() => {
     const [h, m] = time.split(':').map(Number)
     const t = `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
@@ -108,12 +111,15 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   const value = Number(amt)
   const fail = (msg: string) => {
     setShake((s) => s + 1)
-    toast(msg)
+    setErr(msg)
   }
 
   function save() {
     if (!Number.isFinite(value) || value === 0 || (!isAdj && value < 0)) return fail('Enter an amount')
-    if (type !== 'transfer' && !isAdj && !cat) return fail('Pick a category')
+    if (type !== 'transfer' && !isAdj && !cat) {
+      const p = parent ? idx.get(parent) : undefined
+      return fail(p ? `Pick one under ${p.name}` : 'Pick a category')
+    }
     if (type === 'transfer' && (!toAcc || toAcc === acc)) return fail('Pick two different accounts')
     const t: Transaction = {
       id: initial?.id ?? uid(),
@@ -150,6 +156,11 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
     <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}
       footer={
       <>
+      {err && !lowWarn && (
+        <div role="alert" className="mb-2 rounded-2xl border border-rose-300/30 bg-rose-500/10 px-3 py-2 text-[13px] leading-snug text-rose-100">
+          {err}
+        </div>
+      )}
       {lowWarn && (
         <div role="alert" className="mb-2 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-[13px] leading-snug text-amber-100">
           This leaves you with {money(lowWarn.after)}, under your minimum emergency of {money(lowWarn.min)}. Press again if you still want to add it.
