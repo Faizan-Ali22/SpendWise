@@ -18,7 +18,7 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 
 ## Numbers
 
-- **One daily amount.** Home, the Budget tab and the budget editor all show `todayAllowance` from `src/lib/period.ts`, fixed at the start of the day. Home's big number is that amount minus `todayFlexSpent`. Don't show `perDay` as "per day" anywhere; it moves as you spend and disagreed with Home. See [Budgets](budgets.md).
+- **One daily amount.** The Budget tab and the budget editor both show `todayAllowance` from `src/lib/period.ts`, fixed at the start of the day. Don't show `perDay` as "per day" anywhere; it moves as you spend and disagreed with Home. See [Budgets](budgets.md).
 - Money goes through `money()` in `src/lib/format.ts` (whole rupees, sign kept with the amount). Counts go through `plural()` so it says "1 entry", not "1 entries".
 
 ## Size
@@ -30,6 +30,7 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 ## Messages
 
 - **Errors** show next to the button that caused them, not in a toast: see the inline error above Add in `src/components/TxEditor.tsx`.
+- **Home's big number** is everything you own now minus the minimum emergency set on the budget (`bufferOf`). The line under it gives the total with the emergency included, and every account is listed under that, always open, with no fold. Faizan asked for this on 2026-12-16 in place of the daily amount.
 - **One alert at a time** on Home, and each can be hidden until the app is opened again. The minimum emergency warning comes before the backup reminder.
 - Toasts are for confirmations ("Saved", with Undo). The toast stack is announced to screen readers (`role="status"`).
 

@@ -62,3 +62,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-16] ingest | UI rules from the December review
 - New page [UI rules](pages/ui-rules.md) and decision record 0006 (`docs/adr/0006-ui-rules-for-small-screens.md`), from PRs #26 to #35.
 - Updated [Decisions](pages/decisions.md) and the index.
+
+## [2026-12-16] update | Home shows balance after emergency
+- [ui-rules](pages/ui-rules.md): Home's big number is now everything owned minus the minimum emergency, with the total including it underneath; the account list is always open. The daily amount now lives on the Budget tab only.
