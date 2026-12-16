@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, FileUp, Plus, Repeat, ShieldCheck, Upload } from 'lucide-react'
+import { ChevronRight, Download, FileUp, Plus, Repeat, ShieldCheck, Tags, Upload } from 'lucide-react'
 import { useActions, useData, useSync } from '../lib/store'
 import { balances } from '../lib/calc'
 import { WEEKDAYS, fmtDay, toISO, today } from '../lib/dates'
@@ -22,6 +22,7 @@ export function Settings() {
   const [acc, setAcc] = useState<Account | null | undefined>(undefined)
   const [rec, setRec] = useState<Recurring | null | undefined>(undefined)
   const [cats, setCats] = useState(false)
+  const [confirmErase, setConfirmErase] = useState(false)
   const [paste, setPaste] = useState(false)
   const [text, setText] = useState('')
   const [kept, setKept] = useState<Persistence>('unknown')
@@ -108,6 +109,17 @@ export function Settings() {
         )}
       </Tile>
 
+      <Tile tilt={false} delay={0.06}>
+        <Press onClick={() => setCats(true)} className="flex min-h-11 w-full items-center gap-3 text-left">
+          <Tags size={18} className="shrink-0 text-cyan-300" />
+          <span className="flex-1">
+            <span className="block font-semibold">Categories</span>
+            <span className="block text-xs text-muted">Add, rename, reorder or delete categories</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-white/40" />
+        </Press>
+      </Tile>
+
       <SyncTile delay={0.08} />
 
       <Tile tilt={false} delay={0.1}>
@@ -142,20 +154,6 @@ export function Settings() {
             e.target.value = ''
           }}
         />
-        <Press onClick={() => setCats(true)} className="mt-2 w-full rounded-2xl bg-white/6 py-3 text-sm">
-          Manage categories
-        </Press>
-        <Press
-          onClick={() => {
-            if (confirm('Erase everything on this device? Sync is turned off here first, so your other devices keep their entries.')) {
-              eraseDevice()
-              toast('Erased')
-            }
-          }}
-          className="mt-2 w-full rounded-2xl bg-rose-500/10 py-3 text-sm text-rose-300"
-        >
-          Erase all data on this device
-        </Press>
       </Tile>
 
       <Tile tilt={false} delay={0.15}>
@@ -165,7 +163,7 @@ export function Settings() {
             <p className="mb-2 font-semibold text-white">Private by design</p>
             <p>{sync.code ? 'Your entries are kept in this browser and, locked with your sync code, in the sync copy. Without the code nobody can read them.' : 'Everything you enter stays in this browser on this device. Nothing is sent anywhere unless you turn on sync.'} Back up now and then, because clearing your browser data clears SpendWise on that device.</p>
             <p className="mt-2">
-              {data.transactions.length} entries · {data.accounts.length} accounts · last backup {backupAt ? fmtDay(toISO(new Date(backupAt))) : 'never'}
+              {plural(data.transactions.length, 'entry', 'entries')} · {plural(data.accounts.length, 'account', 'accounts')} · last backup {backupAt ? fmtDay(toISO(new Date(backupAt))) : 'never'}
             </p>
             {kept === 'kept' && <p className="mt-2 text-emerald-200/80">This browser has agreed to keep your data until you clear it.</p>}
             {kept === 'may-clear' && (
@@ -178,6 +176,32 @@ export function Settings() {
             )}
           </div>
         </div>
+      </Tile>
+
+      <Tile tilt={false} delay={0.2} className="border-rose-400/20">
+        <div className="tile-label mb-2 text-rose-300/90">Erase this device</div>
+        <p className="mb-3 text-sm text-muted">Deletes every entry, account and budget in this browser. Sync is turned off here first, so your other devices keep their entries. Back up first if you might want them back.</p>
+        {confirmErase ? (
+          <div className="flex gap-2">
+            <Press onClick={() => setConfirmErase(false)} className="min-h-11 flex-1 rounded-2xl bg-white/8 text-sm font-semibold">
+              Keep my data
+            </Press>
+            <Press
+              onClick={() => {
+                eraseDevice()
+                setConfirmErase(false)
+                toast('Erased')
+              }}
+              className="min-h-11 flex-1 rounded-2xl bg-rose-500/80 text-sm font-semibold text-white"
+            >
+              Erase everything
+            </Press>
+          </div>
+        ) : (
+          <Press onClick={() => setConfirmErase(true)} className="min-h-11 w-full rounded-2xl bg-rose-500/10 text-sm text-rose-300">
+            Erase all data on this device
+          </Press>
+        )}
       </Tile>
 
       {acc !== undefined && <AccountSheet acc={acc} onClose={() => setAcc(undefined)} />}
@@ -228,3 +252,5 @@ export function Settings() {
     </div>
   )
 }
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
