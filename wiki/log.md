@@ -28,3 +28,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Repeating entries post after the first pull and get low sync stamps; `lastPosted` no longer counts as an edit; equal stamps merge the same way on every device.
 - Import offers "Add missing entries" instead of always replacing.
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | Offline mode and storage protection
+- Service worker built from `sw/sw.js` by a Vite plugin; PNG icons in `public/icons/`.
+- Persistent storage request and backup reminder (`lib/device.ts`).
+- Updated [architecture-overview](pages/architecture-overview.md).

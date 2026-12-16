@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, FileUp, Plus, Repeat, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { balances } from '../lib/calc'
-import { WEEKDAYS, fmtDay, nowTime, today } from '../lib/dates'
+import { WEEKDAYS, fmtDay, nowTime, toISO, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
 import { download, toCSV, validate } from '../lib/io'
+import { askToKeep, lastBackup, storageState, type Persistence } from '../lib/device'
 import { upcoming } from '../lib/recurring'
 import type { Account, AppData, Category, Recurring } from '../lib/types'
 import { Press, Segmented, Sheet, Tile } from '../components/ui'
@@ -274,6 +275,11 @@ export function Settings() {
   const [cats, setCats] = useState(false)
   const [paste, setPaste] = useState(false)
   const [text, setText] = useState('')
+  const [kept, setKept] = useState<Persistence>('unknown')
+  const [backupAt, setBackupAt] = useState(lastBackup)
+  useEffect(() => {
+    void storageState().then(setKept)
+  }, [])
   /** a backup file waiting for you to choose: add what's missing, or replace everything */
   const [pending, setPending] = useState<AppData | null>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -358,7 +364,12 @@ export function Settings() {
       <Tile tilt={false} delay={0.1}>
         <div className="tile-label mb-3">Your data</div>
         <div className="grid grid-cols-2 gap-2">
-          <Press onClick={() => download(data)} className="liquid flex flex-col items-center gap-1.5 rounded-2xl py-4 text-xs font-semibold">
+          <Press
+            onClick={() => {
+              download(data)
+              setBackupAt(Date.now())
+            }}
+            className="liquid flex flex-col items-center gap-1.5 rounded-2xl py-4 text-xs font-semibold">
             <Download size={18} /> Back up (JSON)
           </Press>
           <Press onClick={() => file.current?.click()} className="liquid flex flex-col items-center gap-1.5 rounded-2xl py-4 text-xs font-semibold">
@@ -405,8 +416,17 @@ export function Settings() {
             <p className="mb-2 font-semibold text-white">Private by design</p>
             <p>{sync.code ? 'Your entries are kept in this browser and, locked with your sync code, in the sync copy. Without the code nobody can read them.' : 'Everything you enter stays in this browser on this device. Nothing is sent anywhere unless you turn on sync.'} Back up now and then, because clearing your browser data clears SpendWise on that device.</p>
             <p className="mt-2">
-              {data.transactions.length} entries · {data.accounts.length} accounts
+              {data.transactions.length} entries · {data.accounts.length} accounts · last backup {backupAt ? fmtDay(toISO(new Date(backupAt))) : 'never'}
             </p>
+            {kept === 'kept' && <p className="mt-2 text-emerald-200/80">This browser has agreed to keep your data until you clear it.</p>}
+            {kept === 'may-clear' && (
+              <p className="mt-2">
+                This browser may clear your data if you don't open SpendWise for a while. Adding it to your Home Screen helps.{' '}
+                <button type="button" className="underline" onClick={() => void askToKeep(true).then(setKept)}>
+                  Ask to keep it
+                </button>
+              </p>
+            )}
           </div>
         </div>
       </Tile>

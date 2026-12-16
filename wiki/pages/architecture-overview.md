@@ -16,7 +16,8 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 - Vite 8, React 19, TypeScript (strict, `noUnusedLocals`), Tailwind CSS 4 through `@tailwindcss/vite`, Framer Motion, lucide-react icons.
 - `npm run build` runs `tsc -b && vite build`. `tsconfig.json` only includes `src/`.
-- `vite.config.ts` sets `base` from `BASE_PATH`, defaulting to `/SpendWise/`.
+- `vite.config.ts` sets `base` from `BASE_PATH`, defaulting to `/SpendWise/`. Its `serviceWorker` plugin builds `dist/sw.js` from `sw/sw.js`, filling in the list of built and `public/` files so the app opens offline. Pages are network first, hashed files cache first, other sites (the sync server) are left alone, and a new version waits until every tab is closed. `main.tsx` registers it in production only.
+- `public/icons/` holds the PNG app icons (192, 512, maskable 512, Apple touch 180), made from `favicon.svg`.
 - `.github/workflows/deploy.yml` builds on every push to `main` and deploys `dist/` to GitHub Pages.
 - Vitest tests (`npm test`) sit next to the code as `*.test.ts`, with made-up fixtures in `src/test/`. `.github/workflows/check.yml` runs the tests and the build on every pull request, and the deploy workflow runs the tests before publishing. There is no linter.
 
@@ -52,7 +53,8 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 - The whole `AppData` is one JSON blob in `localStorage` under `spendwise:v1`. It is loaded through `validate()`; corrupt storage falls back to `emptyData()`.
 - Every change to `data` saves the blob again (one `useEffect` in `store.tsx`).
-- Other keys: `spendwise:sync` (sync code, stamps, deletion marks) and `spendwise.activityView` (the Activity tab's view choice).
+- Other keys: `spendwise:sync` (sync code, stamps, deletion marks), `spendwise.activityView` (the Activity tab's view choice), `spendwise:backup` (time of the last backup download) and `spendwise:persist-asked`.
+- `lib/device.ts` asks the browser for persistent storage once there are entries (Safari otherwise may clear site data after 7 days without a visit), and Settings shows whether it was granted. Home shows a backup reminder when sync is off and the last backup is over 14 days old.
 - Personal data never belongs in this repository. Backups are JSON files on the device, and `.gitignore` blocks `spendwise-data*.json` and `*backup*.json`.
 
 ## Repeating entries

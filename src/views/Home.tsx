@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Flame, ShieldAlert, Sparkles, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
@@ -8,11 +8,15 @@ import { activePeriod, bufferOf, DEFAULT_BUFFER, periodStats } from '../lib/peri
 import { addDays, daysInMonth, fmtDay, fmtMonth, fmtShort, monthEnd, monthKey, monthStart, today } from '../lib/dates'
 import { money, pct, uid } from '../lib/format'
 import { upcoming } from '../lib/recurring'
+import { backupDue, lastBackup } from '../lib/device'
+import { download } from '../lib/io'
 import { Bar, Empty, Press, Ring, Tile } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 
 export function Home() {
-  const { data, saveTx, deleteTx, toast } = useStore()
+  const { data, saveTx, deleteTx, toast, sync } = useStore()
+  const [backedUp, setBackedUp] = useState(false)
+  const remindBackup = !backedUp && backupDue(data.transactions.length, !!sync.code, lastBackup())
   const { openEditor, go } = useUI()
   const t = today()
   const mk = monthKey(t)
@@ -71,6 +75,25 @@ export function Home() {
               You have {money(bal.total)} and your rule is to keep at least {money(minEmergency)}. Hold off on anything that isn't essential.
             </div>
           </div>
+        </div>
+      )}
+      {remindBackup && (
+        <div role="status" className="col-span-2 flex items-center gap-3 rounded-3xl border border-sky-300/25 bg-sky-400/10 px-4 py-3 md:col-span-4">
+          <Download size={20} className="shrink-0 text-sky-300" />
+          <div className="flex-1 text-sm leading-snug">
+            <div className="font-semibold text-sky-100">Back up your entries</div>
+            <div className="text-sky-100/75">They're only on this device, and a browser can clear them. A backup file keeps a copy.</div>
+          </div>
+          <Press
+            onClick={() => {
+              download(data)
+              setBackedUp(true)
+              toast('Backup saved')
+            }}
+            className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-black"
+          >
+            Back up
+          </Press>
         </div>
       )}
       {/* Balance hero */}
