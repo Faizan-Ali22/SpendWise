@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Transaction } from './types'
 
-export type Tab = 'home' | 'activity' | 'stats' | 'budget' | 'settings'
+export type Tab = 'home' | 'activity' | 'stats' | 'budget' | 'invest' | 'settings'
 export interface UI {
   openEditor: (t?: Transaction | null, type?: 'expense' | 'income' | 'transfer', date?: string) => void
   go: (t: Tab) => void

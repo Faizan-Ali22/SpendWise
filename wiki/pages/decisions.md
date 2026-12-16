@@ -23,3 +23,4 @@ The full records are in `docs/adr/`. Add a new numbered file there for a decisio
 | [0004](../../docs/adr/0004-dark-only-theme.md) | One dark theme for the glass look. |
 | [0005](../../docs/adr/0005-repeating-entries-on-each-device.md) | Each device adds repeating entries itself, with the same ids, so sync keeps one copy. |
 | [0006](../../docs/adr/0006-ui-rules-for-small-screens.md) | Every screen follows the UI rules: one daily amount, 44 px taps, 12 px text, errors beside the button. |
+| [0007](../../docs/adr/0007-invest-tab-and-settings-gear.md) | Invest takes a dock tab; Settings moves to a gear at the top right; the Invest view loads on demand. |
