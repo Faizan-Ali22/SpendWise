@@ -7,7 +7,8 @@ Client-only expense tracker: Vite, React 19, TypeScript, Tailwind CSS 4, Framer 
 - `npm ci` then `npm run dev` for the dev server.
 - `npm test` runs the Vitest tests once (`npm run test:watch` keeps them running). Tests live next to the code as `*.test.ts`; shared made-up fixtures are in `src/test/`.
 - `npm run build` runs the type check (`tsc -b`) and the production build.
-- `.github/workflows/check.yml` runs the tests and the build on every pull request; the deploy workflow runs the tests too before it publishes.
+- `npm run check:wiki` checks the wiki: every page in the index, frontmatter complete, links and named files exist.
+- `.github/workflows/check.yml` runs the tests and the build on every pull request; the deploy workflow runs the tests too before it publishes. `.github/workflows/wiki.yml` runs the wiki check on pull requests and after every push to `main`.
 
 ## Rules
 
@@ -49,9 +50,10 @@ Follows Karpathy's LLM wiki pattern. This section is its schema.
 - `wiki/pages/`: LLM-maintained, cross-linked pages with frontmatter (`title`, `category`, `summary`, `sources`, `related`, `updated`). Categories: architecture, systems, key-files, known-bugs, decisions.
 - `wiki/index.md`: catalog of every page by category, one line each. Read it first.
 - `wiki/log.md`: append-only, `## [YYYY-MM-DD] action | title`, newest at the bottom.
+- Run `npm run check:wiki` after editing the wiki; it fails on a page missing from the index, a missing frontmatter field, a broken link or a file path that no longer exists.
 - The code is the source of truth. When a page and the code disagree, trust the code and fix the page.
 - `wiki/`, `docs/` and `.claude/` are outside `src/`, so TypeScript and the deploy workflow never read them. `src/index.css` limits Tailwind to `src/` (`source("../src")`), so markdown elsewhere never adds CSS to the site. Keep that when editing the file.
-- Decisions: `docs/adr/` holds the decision records. A wiki decisions page summarizes and links the ADR instead of repeating it.
+- Decisions: `docs/adr/` holds the decision records (`NNNN-title.md`). `wiki/pages/decisions.md` lists each with one line and links it instead of repeating it.
 
 ## Agent skills
 
@@ -65,4 +67,4 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` at the repo root and `docs/adr/`, created when first needed. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the repo root and decision records in `docs/adr/`. Use the glossary's words in issues, tests and pull requests. See `docs/agents/domain.md`.
