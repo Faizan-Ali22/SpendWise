@@ -67,7 +67,7 @@ export function DaySheet({ range, onClose }: { range: Range | null; onClose: () 
             {!single && (
               <div className="flex items-center justify-between px-1 py-1">
                 <span className={`text-sm font-semibold ${d === today() ? 'text-cyan-300' : ''}`}>{fmtDay(d)}</span>
-                <Press onClick={() => add(d)} className="liquid grid h-8 w-8 place-items-center rounded-full" aria-label={`Add on ${fmtDay(d)}`}>
+                <Press onClick={() => add(d)} className="liquid grid h-11 w-11 place-items-center rounded-full" aria-label={`Add on ${fmtDay(d)}`}>
                   <Plus size={16} />
                 </Press>
               </div>

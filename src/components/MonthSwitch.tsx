@@ -6,7 +6,7 @@ import { Press } from './ui'
 export function PeriodSwitch({ label, onPrev, onNext, prevLabel, nextLabel, width = 'w-36' }: { label: string; onPrev: () => void; onNext: () => void; prevLabel: string; nextLabel: string; width?: string }) {
   return (
     <div className="liquid flex items-center gap-1 rounded-full p-1">
-      <Press onClick={onPrev} className="grid h-9 w-9 place-items-center rounded-full bg-white/5" aria-label={prevLabel}>
+      <Press onClick={onPrev} className="grid h-11 w-11 place-items-center rounded-full bg-white/5" aria-label={prevLabel}>
         <ChevronLeft size={18} />
       </Press>
       <div className={`relative ${width} overflow-hidden text-center text-sm font-semibold`}>
@@ -16,7 +16,7 @@ export function PeriodSwitch({ label, onPrev, onNext, prevLabel, nextLabel, widt
           </motion.div>
         </AnimatePresence>
       </div>
-      <Press onClick={onNext} className="grid h-9 w-9 place-items-center rounded-full bg-white/5" aria-label={nextLabel}>
+      <Press onClick={onNext} className="grid h-11 w-11 place-items-center rounded-full bg-white/5" aria-label={nextLabel}>
         <ChevronRight size={18} />
       </Press>
     </div>

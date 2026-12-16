@@ -53,7 +53,7 @@ export function Settings() {
       <Tile tilt={false}>
         <div className="mb-3 flex items-center justify-between">
           <span className="tile-label">Accounts</span>
-          <Press onClick={() => setAcc(null)} className="liquid flex items-center gap-1 rounded-full px-3 py-1.5 text-xs">
+          <Press onClick={() => setAcc(null)} className="liquid flex min-h-11 items-center gap-1 rounded-full px-4 text-xs">
             <Plus size={13} /> Add
           </Press>
         </div>
@@ -80,7 +80,7 @@ export function Settings() {
           <span className="tile-label flex items-center gap-1.5">
             <Repeat size={12} /> Repeating
           </span>
-          <Press onClick={() => setRec(null)} className="liquid flex items-center gap-1 rounded-full px-3 py-1.5 text-xs">
+          <Press onClick={() => setRec(null)} className="liquid flex min-h-11 items-center gap-1 rounded-full px-4 text-xs">
             <Plus size={13} /> Add
           </Press>
         </div>
