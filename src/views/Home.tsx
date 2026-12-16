@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { m as motion } from 'framer-motion'
-import { CalendarClock, Check, ChevronDown, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet, X } from 'lucide-react'
+import { CalendarClock, Check, ChevronRight, Download, ShieldAlert, Sparkles, Wallet, X } from 'lucide-react'
 import { useActions, useData, useSync } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
@@ -18,7 +18,6 @@ export function Home() {
   const sync = useSync()
   const { saveTx, deleteTx, toast } = useActions()
   const [backedUp, setBackedUp] = useState(false)
-  const [showAccounts, setShowAccounts] = useState(false)
   // alerts you hid stay hidden until the app is opened again
   const [hidden, setHidden] = useState<string[]>([])
   const remindBackup = !backedUp && backupDue(data.transactions.length, !!sync.code, lastBackup())
@@ -65,8 +64,8 @@ export function Home() {
   const minEmergency = period ? bufferOf(period) : DEFAULT_BUFFER
   const underMin = minEmergency > 0 && data.transactions.length > 0 && bal.total < minEmergency
 
-  const allowLeft = ps ? ps.todayAllowance - ps.todayFlexSpent : 0
-  const live = ps?.state === 'live'
+  // Home's big number: everything you own now minus the minimum emergency set on the budget
+  const afterEmergency = bal.total - minEmergency
   // one alert at a time: the minimum emergency comes before the backup reminder
   const banner = underMin && !hidden.includes('min') ? { kind: 'min' as const } : remindBackup && !hidden.includes('backup') ? { kind: 'backup' as const } : null
   // first run: nothing logged yet except balance fixes, so show the three setup steps
@@ -136,61 +135,42 @@ export function Home() {
           </ol>
         </Tile>
       )}
-      {/* Hero: what you can spend today, then your balance */}
+      {/* Hero: what you have now minus the minimum emergency, then the total with it */}
       <Tile liquid className="col-span-2 md:row-span-2 md:p-7" delay={0}>
         <div className="flex items-center justify-between">
           <span className="tile-label flex items-center gap-1.5">
-            {live ? (
-              <>
-                <Flame size={13} className={allowLeft < 0 ? 'text-rose-300' : 'text-amber-300'} /> {allowLeft < 0 ? "Over today's limit" : 'Free to spend today'}
-              </>
-            ) : (
-              <>
-                <Wallet size={13} /> Spendable now
-              </>
-            )}
+            <Wallet size={13} /> You have, after emergency
           </span>
           <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs text-muted">{fmtDay(t)}</span>
         </div>
         <motion.div
-          key={live ? allowLeft : bal.spendable}
+          key={afterEmergency}
           initial={{ scale: 0.92, opacity: 0.4 }}
           animate={{ scale: 1, opacity: 1 }}
-          className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${(live ? allowLeft : bal.spendable) < 0 ? 'text-rose-300' : ''}`}
+          className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${afterEmergency < 0 ? 'text-rose-300' : ''}`}
         >
-          {money(live ? Math.abs(allowLeft) : bal.spendable)}
+          {money(afterEmergency)}
         </motion.div>
         <div className="mt-1 text-sm text-muted">
-          {live && ps ? `${money(ps.todayAllowance)} a day · ${money(ps.todayFlexSpent)} spent today` : `Everything you own: ${money(bal.total)}`}
+          Total with emergency: <span className="figure text-white/85">{money(bal.total)}</span>
+          {minEmergency > 0 && ` · ${money(minEmergency)} emergency`}
         </div>
-        <Press
-          onClick={() => setShowAccounts((v) => !v)}
-          className="mt-4 flex min-h-11 w-full items-center gap-3 rounded-2xl bg-white/[.04] px-3 text-sm"
-          aria-expanded={showAccounts}
-        >
-          <Wallet size={16} className="shrink-0 text-white/50" />
-          <span className="flex-1 text-left">{live ? 'Spendable now' : 'Accounts'}</span>
-          {live && <span className={`figure ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>{money(bal.spendable)}</span>}
-          <ChevronDown size={16} className={`shrink-0 text-white/50 transition-transform ${showAccounts ? 'rotate-180' : ''}`} />
-        </Press>
-        {showAccounts && (
-          <div className="mt-2 grid gap-2">
-            {data.accounts
-              .filter((a) => !a.archived)
-              .map((a) => {
-                const v = bal.byAccount.get(a.id) ?? 0
-                return (
-                  <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
-                    <span className="flex-1 text-sm">{a.name}</span>
-                    {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}
-                    <span className={`figure text-sm ${v < 0 ? 'text-rose-300' : ''}`}>{money(v)}</span>
-                  </div>
-                )
-              })}
-            {live && <div className="px-3 text-xs text-muted">Everything you own: {money(bal.total)}</div>}
-          </div>
-        )}
+        {/* every account, always shown */}
+        <div className="mt-4 grid gap-2">
+          {data.accounts
+            .filter((a) => !a.archived)
+            .map((a) => {
+              const v = bal.byAccount.get(a.id) ?? 0
+              return (
+                <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
+                  <span className="flex-1 text-sm">{a.name}</span>
+                  {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}
+                  <span className={`figure text-sm ${v < 0 ? 'text-rose-300' : ''}`}>{money(v)}</span>
+                </div>
+              )
+            })}
+        </div>
       </Tile>
 
       {/* Budget-until tile */}
