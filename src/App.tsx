@@ -25,7 +25,7 @@ const TITLES: Record<Tab, string> = { home: 'SpendWise', activity: 'Activity', s
 function Toasts() {
   const { toasts, dismiss } = useToastList()
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

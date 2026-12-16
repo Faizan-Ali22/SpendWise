@@ -56,6 +56,20 @@ export function Tile({
       onPointerMove={finePointer ? move : undefined}
       onPointerLeave={finePointer ? leave : undefined}
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              // only the tile itself: Enter on a button inside it already does its own thing
+              if (e.target !== e.currentTarget) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            }
+          : undefined
+      }
       style={finePointer && tilt ? { rotateX: srx, rotateY: sry, transformPerspective: 900 } : undefined}
       className={`glass ${liquid ? 'liquid' : ''} p-5 ${onClick ? 'cursor-pointer select-none' : ''} ${className}`}
       {...rest}
