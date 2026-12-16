@@ -4,6 +4,7 @@ import { emptyData } from './defaults'
 import { uid } from './format'
 import { mergeBackup, validate } from './io'
 import { postRecurring } from './posting'
+import { removeCategory } from './categories'
 import { askToKeep } from './device'
 import { loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type Stamps, type SyncMeta } from './sync'
 
@@ -47,7 +48,8 @@ interface Store {
   mergeImport: (d: AppData) => number
   saveAccount: (a: Account) => void
   saveCategory: (c: Category) => void
-  deleteCategory: (id: string) => void
+  /** moveTo is needed when entries, repeating entries or budget lines use it */
+  deleteCategory: (id: string, moveTo?: string) => void
   saveRecurring: (r: Recurring) => void
   deleteRecurring: (id: string) => void
   savePeriod: (p: PeriodBudget) => void
@@ -293,8 +295,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       saveAccount: (a) => setData((d) => ({ ...d, accounts: upsert(d.accounts, a) })),
       saveCategory: (c) => setData((d) => ({ ...d, categories: upsert(d.categories, c) })),
-      deleteCategory: (id) =>
-        setData((d) => ({ ...d, categories: d.categories.filter((c) => c.id !== id && c.parentId !== id) })),
+      deleteCategory: (id, moveTo) => setData((d) => removeCategory(d, id, moveTo)),
       saveRecurring: (r) => setData((d) => withPosts({ ...d, recurring: upsert(d.recurring, r) })),
       deleteRecurring: (id) => setData((d) => ({ ...d, recurring: d.recurring.filter((r) => r.id !== id) })),
       savePeriod: (p) => setData((d) => ({ ...d, periodBudgets: upsert(d.periodBudgets, p) })),

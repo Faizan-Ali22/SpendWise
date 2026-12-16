@@ -32,14 +32,15 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 | `lib/sync.ts` | Sync code, key derivation, encrypt/compress, pull/push, per-item stamps and merge. |
 | `lib/calc.ts` | Pure helpers: balances, totals, per-category slices, budget line spending, daily spend. |
 | `lib/period.ts` | "Budget until payday" math: active period, balance-following budgets, per-day allowance. |
-| `lib/recurring.ts` | Weekly/monthly schedule math for repeating entries. |
+| `lib/recurring.ts` | Weekly/monthly schedule math for repeating entries. Monthly days run 1-31; a month without that day uses its last day, so 31 means "last day of the month". A monthly entry is never added twice in one month (older rules for the 29th-31st were added on the 28th). |
+| `lib/categories.ts` | Deleting a category: counts what uses it and moves entries, repeating entries, budget lines and subcategories to another category first. |
 | `lib/dates.ts`, `lib/format.ts` | Local-date ISO strings (`YYYY-MM-DD`), month keys, money and number formatting, `uid()`. |
 | `lib/io.ts` | `validate()` for imports and stored data, JSON download, CSV export. |
 | `lib/defaults.ts` | Default categories, accounts, monthly plan, `emptyData()`. |
 | `lib/ui-context.tsx` | `UICtx`: `openEditor`, `go(tab)`, `focusMonth`. |
 | `components/ui.tsx` | Shared UI: `Tile`, `Press`, `Segmented`, `Sheet` (pop-up), `Ring`, `Bar`, `Background`, scroll lock and guard. |
 | `components/*` | `TxEditor`, `TxRow`, `DaySheet`, `CalendarViews`, `MonthSwitch`, `SyncTile`, `charts`. |
-| `views/*` | One file per tab. |
+| `views/*` | One file per tab. Editing sheets live beside them: `views/budget/` (period budget and monthly plan editors, category picker) and `views/settings/` (account, repeating entry and category sheets). |
 | `index.css` | Tailwind import limited to `src/` with `source("../src")`, so markdown elsewhere is never scanned for class names, theme tokens, glass styles, keyframes such as `.sheet-in` and `.page-in`. |
 
 ## Data model
