@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dueDates, nextOn, scheduledIn, upcoming } from './recurring'
+import { LAST_DAY, dueDates, monthlyLabel, nextOn, scheduledIn, upcoming } from './recurring'
 import { rule } from '../test/fixtures'
 
 describe('repeating entries', () => {
@@ -25,5 +25,26 @@ describe('repeating entries', () => {
     expect(nextOn(r, '2026-01-06')).toBe('2026-02-05')
     expect(upcoming(r, '2026-01-06', 2)).toEqual(['2026-02-05', '2026-03-05'])
     expect(scheduledIn([r], '2026-01-01', '2026-02-28', '2026-01-10').map((x) => x.date)).toEqual(['2026-02-05'])
+  })
+
+  it('adds a last-day bill on the last day of every month', () => {
+    const r = rule({ id: 'e', dayOfMonth: LAST_DAY, startDate: '2026-01-01' })
+    expect(dueDates(r, '2026-04-30')).toEqual(['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'])
+    expect(dueDates(rule({ id: 'e', dayOfMonth: LAST_DAY, startDate: '2028-02-01' }), '2028-02-29')).toEqual(['2028-02-29'])
+    expect(monthlyLabel(r)).toBe('Monthly on the last day')
+  })
+
+  it('moves a bill for the 30th to the 28th or 29th in February only', () => {
+    const r = rule({ id: 'e', dayOfMonth: 30, startDate: '2026-01-01' })
+    expect(dueDates(r, '2026-03-31')).toEqual(['2026-01-30', '2026-02-28', '2026-03-30'])
+  })
+
+  it('never adds a monthly bill twice in a month it was already added in', () => {
+    // a rule from before month-end support was added on the 28th
+    const old = rule({ id: 'o', dayOfMonth: undefined, startDate: '2026-01-31', lastPosted: '2026-12-28' })
+    expect(dueDates(old, '2026-12-31')).toEqual([])
+    expect(dueDates(old, '2027-01-31')).toEqual(['2027-01-31'])
+    expect(upcoming(old, '2026-12-29', 2)).toEqual(['2027-01-31', '2027-02-28'])
+    expect(scheduledIn([old], '2026-12-01', '2027-01-31', '2026-12-28').map((x) => x.date)).toEqual(['2027-01-31'])
   })
 })

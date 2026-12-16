@@ -38,3 +38,9 @@ List of entries: `grep "^## \[" wiki/log.md`
 - `lib/sync-store.ts`: `SyncStore` interface, `textdb` in use, `memoryStore` for tests.
 - `merge()` takes `lastSync` and drops items deleted elsewhere while a device was away for 90+ days.
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | Smaller view files, month-end bills, safer category delete
+- Budget and Settings sheets moved to `views/budget/` and `views/settings/`.
+- Monthly repeating entries can fall on the 29th-31st or "the last day"; never added twice in a month.
+- Deleting a used category moves its entries, repeating entries and budget lines first (`lib/categories.ts`).
+- Updated [architecture-overview](pages/architecture-overview.md).

@@ -47,7 +47,7 @@ export interface Recurring {
   freq: 'weekly' | 'monthly'
   /** 0 = Sunday, for weekly */
   weekday?: number
-  /** 1-28, for monthly */
+  /** 1-31, for monthly; a month without that day uses its last day, so 31 means "last day of the month" */
   dayOfMonth?: number
   startDate: string
   endDate?: string
