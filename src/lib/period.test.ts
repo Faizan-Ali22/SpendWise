@@ -93,4 +93,28 @@ describe('periodStats', () => {
     expect(s.perLine.get('food')).toBe(70)
     expect(s.perLine.get('rest')).toBe(30)
   })
+
+  // Home's big number is todayAllowance - todayFlexSpent, so these pin down what it shows
+  it("doesn't count a bill paid today against today's free amount", () => {
+    const p = budget({ fixedTotal: true })
+    const s = periodStats(p, data({ transactions: [tx({ id: 'r', amount: 2000, categoryId: 'bills', date: '2026-01-06' })] }))
+    // 4,000 for everyday spending over 5 days; the rent comes out of its own line
+    expect(s.todayAllowance).toBe(800)
+    expect(s.todayFlexSpent).toBe(0)
+  })
+
+  it("goes below zero when today's spending passes today's amount", () => {
+    const p = budget({ fixedTotal: true })
+    const s = periodStats(p, data({ transactions: [tx({ id: 'a', amount: 900, categoryId: 'food-meals', date: '2026-01-06' })] }))
+    expect(s.todayAllowance - s.todayFlexSpent).toBe(-100)
+  })
+
+  it('gives no daily amount before the budget starts or after it ends', () => {
+    const later = periodStats(budget({ fixedTotal: true, start: '2026-02-01', end: '2026-02-10' }), data())
+    const ended = periodStats(budget({ fixedTotal: true, start: '2025-12-01', end: '2025-12-10' }), data())
+    expect(later.state).toBe('upcoming')
+    expect(later.todayAllowance).toBe(0)
+    expect(ended.state).toBe('ended')
+    expect(ended.todayAllowance).toBe(0)
+  })
 })

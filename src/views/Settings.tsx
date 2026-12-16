@@ -3,7 +3,7 @@ import { ChevronRight, Download, FileUp, Plus, Repeat, ShieldCheck, Tags, Upload
 import { useActions, useData, useSync } from '../lib/store'
 import { balances } from '../lib/calc'
 import { WEEKDAYS, fmtDay, toISO, today } from '../lib/dates'
-import { money } from '../lib/format'
+import { money, plural } from '../lib/format'
 import { download, toCSV, validate } from '../lib/io'
 import { askToKeep, lastBackup, storageState, type Persistence } from '../lib/device'
 import { monthlyLabel, upcoming } from '../lib/recurring'
@@ -252,5 +252,3 @@ export function Settings() {
     </div>
   )
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`

@@ -1,0 +1,48 @@
+---
+title: UI rules
+category: architecture
+summary: Rules every screen follows (one daily amount, 44 px taps, 12 px text, errors beside the button, one alert, keyboard support) and where each lives in code.
+sources:
+  - src/index.css, src/components/ui.tsx, src/views/Home.tsx, src/components/TxEditor.tsx (2026-12-16)
+  - docs/adr/0006-ui-rules-for-small-screens.md (2026-12-16)
+related:
+  - architecture-overview
+  - budgets
+  - decisions
+updated: 2026-12-16
+---
+
+# UI rules
+
+SpendWise is used mostly on a phone, in one hand. These rules came out of the December 2026 UI review (PRs #26 to #35). The reasons are in [decision 0006](../../docs/adr/0006-ui-rules-for-small-screens.md).
+
+## Numbers
+
+- **One daily amount.** Home, the Budget tab and the budget editor all show `todayAllowance` from `src/lib/period.ts`, fixed at the start of the day. Home's big number is that amount minus `todayFlexSpent`. Don't show `perDay` as "per day" anywhere; it moves as you spend and disagreed with Home. See [Budgets](budgets.md).
+- Money goes through `money()` in `src/lib/format.ts` (whole rupees, sign kept with the amount). Counts go through `plural()` so it says "1 entry", not "1 entries".
+
+## Size
+
+- **Taps:** anything tappable is at least 44 by 44 px (`min-h-11`, or `h-11 w-11` for an icon button).
+- **Text:** at least 12 px (`text-xs`). The tab labels in the dock are the one exception, at 11 px.
+- `--faint` text in `src/index.css` is 0.58 white, not lower, so it stays readable on the glass. `.tile-label` is 12 px.
+
+## Messages
+
+- **Errors** show next to the button that caused them, not in a toast: see the inline error above Add in `src/components/TxEditor.tsx`.
+- **One alert at a time** on Home, and each can be hidden until the app is opened again. The minimum emergency warning comes before the backup reminder.
+- Toasts are for confirmations ("Saved", with Undo). The toast stack is announced to screen readers (`role="status"`).
+
+## Motion
+
+- Tiles animate in only on a tab's first visit after the app loads (`EntranceCtx` in `src/components/ui.tsx`). `prefers-reduced-motion` turns motion down in `src/index.css`.
+
+## Keyboard and screen readers
+
+- A `Tile` with `onClick` acts as a button: it takes focus and opens with Enter or Space.
+- Keyboard focus shows a cyan ring (`:focus-visible` in `src/index.css`); mouse and touch taps don't.
+- Icon-only buttons have an `aria-label`. Calendar days are read as dates ("Wednesday 3 December").
+
+## Destructive actions
+
+- Erasing data sits in its own section at the bottom of Settings and asks a second time inside the app.
