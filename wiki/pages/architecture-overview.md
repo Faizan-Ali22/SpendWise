@@ -46,7 +46,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 | `lib/recurring.ts` | Weekly/monthly schedule math for repeating entries. Monthly days run 1-31; a month without that day uses its last day, so 31 means "last day of the month". A monthly entry is never added twice in one month (older rules for the 29th-31st were added on the 28th). |
 | `lib/categories.ts` | Deleting a category: counts what uses it and moves entries, repeating entries, budget lines and subcategories to another category first. |
 | `lib/dates.ts`, `lib/format.ts` | Local-date ISO strings (`YYYY-MM-DD`), month keys, money and number formatting, `uid()`. |
-| `lib/invest.ts`, `lib/invest-guide.ts` | Invest tab: monthly pace from entries, growth and emergency-money math, and the dated guide content with sources. See [Invest](invest.md). |
+| `lib/invest.ts`, `lib/invest-guide.ts`, `lib/invest-tips.ts` | Invest tab: monthly pace from entries, growth and emergency-money math, and the dated guide content with sources. See [Invest](invest.md). |
 | `lib/io.ts` | `validate()` for imports and stored data, JSON download, CSV export. |
 | `lib/defaults.ts` | Default categories, accounts, monthly plan, `emptyData()`. |
 | `lib/ui-context.tsx` | `UICtx`: `openEditor`, `go(tab)`, `focusMonth`. |

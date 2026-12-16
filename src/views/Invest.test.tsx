@@ -28,6 +28,9 @@ describe('Invest tab', () => {
     expect(out).toContain('Add two weeks of entries')
     for (const o of GUIDE.options) expect(out).toContain(o.name.replace(/'/g, '&#x27;'))
     expect(out).toContain('Scams to avoid')
+    expect(out).toContain('Tip of the day')
+    expect(out).toContain('If you had started back then')
+    expect(out).toContain('What today means for the years ahead')
   })
 
   it('shows the monthly pace from entries on this device', () => {

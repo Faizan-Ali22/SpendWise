@@ -69,3 +69,16 @@ export function emergencyStatus(owned: number, monthlySpend: number, months = EM
 
 /** the guide's figures are older than `maxDays` */
 export const isStale = (asOf: string, today: string, maxDays = 90) => diffDays(asOf, today) > maxDays
+
+/** what `amount` became after a total change of `pct` percent (157.9 = it grew 2.579 times) */
+export function grownBy(amount: number, pct: number): number {
+  if (!Number.isFinite(amount) || !Number.isFinite(pct)) return 0
+  return Math.max(0, amount * (1 + pct / 100))
+}
+
+/** what had to be put in back then to have `target` now, after a total change of `pct` percent */
+export function neededFor(target: number, pct: number): number {
+  const f = 1 + pct / 100
+  if (!Number.isFinite(target) || !Number.isFinite(f) || f <= 0) return 0
+  return target / f
+}

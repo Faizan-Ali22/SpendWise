@@ -69,3 +69,4 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-16] ingest | Invest tab
 - New page [Invest](pages/invest.md) and decision record 0007 (`docs/adr/0007-invest-tab-and-settings-gear.md`): Invest takes a dock tab, Settings moves to a gear at the top right.
 - Updated [Architecture overview](pages/architecture-overview.md), [UI rules](pages/ui-rules.md), [Decisions](pages/decisions.md) and the index.
+- Added the tip of the day, past fund results and the SBP outlook section, on Faizan's ask.

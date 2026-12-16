@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emergencyStatus, growth, isStale, monthlyPace } from './invest'
+import { emergencyStatus, grownBy, growth, isStale, monthlyPace, neededFor } from './invest'
 import { GUIDE } from './invest-guide'
 import { tx } from '../test/fixtures'
 
@@ -99,6 +99,23 @@ describe('emergencyStatus', () => {
   })
 })
 
+describe('past growth', () => {
+  it('grows an amount by a total percentage', () => {
+    expect(grownBy(100000, 157.9)).toBeCloseTo(257900)
+    expect(grownBy(100000, -37.24)).toBeCloseTo(62760)
+  })
+
+  it('finds what was needed back then to reach a target now', () => {
+    expect(neededFor(1000000, 157.9)).toBeCloseTo(387747, 0)
+    expect(neededFor(1000000, 0)).toBe(1000000)
+  })
+
+  it('gives nothing for a total loss or bad input', () => {
+    expect(grownBy(NaN, 10)).toBe(0)
+    expect(neededFor(1000, -100)).toBe(0)
+  })
+})
+
 describe('isStale', () => {
   it('flags figures older than 90 days', () => {
     expect(isStale('2026-12-16', '2027-03-16')).toBe(false)
@@ -130,6 +147,15 @@ describe('the guide content', () => {
       expect(r.pct).toBeGreaterThanOrEqual(0)
       if (r.optionId) expect(GUIDE.options.some((o) => o.id === r.optionId)).toBe(true)
     }
+  })
+
+  it('gives each past result a date, a figure and a https source', () => {
+    expect(GUIDE.past.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    for (const r of GUIDE.past.rows) {
+      expect(Number.isFinite(r.pct)).toBe(true)
+      for (const s of r.sources) expect(s.url).toMatch(/^https:\/\//)
+    }
+    for (const s of GUIDE.ahead.sources) expect(s.url).toMatch(/^https:\/\//)
   })
 
   it('cites a https source for every scam warning and fact', () => {

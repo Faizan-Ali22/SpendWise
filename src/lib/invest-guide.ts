@@ -54,6 +54,11 @@ const S = {
   sahulatLimit: { label: 'PSX notice of 2 Apr 2026: Sahulat limit Rs 3 million', url: 'https://dps.psx.com.pk/download/attachment/273439-1.pdf', read: READ },
   psxGuide: { label: 'PSX investor awareness guide', url: 'https://www.psx.com.pk/psx/themes/psx/uploads/investor-awareness-guide.pdf', read: READ },
   psxDos: { label: 'PSX: investor do’s and don’ts', url: 'https://www.psx.com.pk/psx/resources-and-tools/investors/investor-dos-and-donts', read: READ },
+  finMif: { label: 'FinHisaab: Meezan Islamic Fund (MUFAP data, 14 Dec 2026)', url: 'https://finhisaab.com/mutual-funds/meezan-islamic-fund', read: READ },
+  finMcf: { label: 'FinHisaab: Meezan Cash Fund (MUFAP data, 14 Dec 2026)', url: 'https://finhisaab.com/mutual-funds/meezan-cash-fund', read: READ },
+  fmrOct: { label: 'Al Meezan fund manager report, October 2026', url: 'https://www.almeezangroup.com/assets/uploads/2026/02/FMR-October-2026.pdf', read: READ },
+  fmrEtf: { label: 'Meezan Pakistan ETF fund manager report, November 2026', url: 'https://dps.psx.com.pk/download/document/290749.pdf', read: READ },
+  sbpPr: { label: 'SBP monetary policy statement, 14 Dec 2026', url: 'https://www.sbp.org.pk/assets/documents/press-release/PR-14-December-2026.pdf', read: READ },
   etf: { label: 'PSX data portal: Meezan Pakistan ETF', url: 'https://dps.psx.com.pk/etf/MZNPETF', read: READ },
   fbr: { label: 'FBR Circular 01 of 2025-26 (Finance Act 2025)', url: 'https://download1.fbr.gov.pk/Docs/2025841183918948CircularNo01of2025-26IncomeTax.pdf', read: READ },
   kpmg: { label: 'KPMG brief on Finance Act 2025', url: 'https://assets.kpmg.com/content/dam/kpmgsites/pk/pdf/2025/07/A-Brief-on-Finance-Act-2025.pdf.coredownload.inline.pdf', read: READ },
@@ -202,6 +207,35 @@ export const GUIDE = {
     { title: 'Build emergency money', text: 'Three months of spending in a money market fund or the Sarwa account, before anything risky.' },
     { title: 'Then invest for the long run', text: 'A fixed amount each month into an index fund or ETF, for money you won’t touch for 5 years.' },
   ],
+  /** real past results, total change before tax; a lesson in time and swings, not a forecast */
+  past: {
+    asOf: '2026-12-14',
+    amount: 100000,
+    target: 1000000,
+    rows: [
+      { id: 'mcf', name: 'Meezan Cash Fund', kind: 'Shariah money market fund', years: 10, pct: 173.35, perYear: 10.58, sources: [S.finMcf] },
+      { id: 'mif', name: 'Meezan Islamic Fund', kind: 'Shariah share fund', years: 10, pct: 157.9, perYear: 9.94, sources: [S.finMif, S.fmrOct] },
+      { id: 'mif5', name: 'Meezan Islamic Fund', kind: 'same fund, last 5 years', years: 5, pct: 210.68, perYear: 25.45, sources: [S.finMif] },
+      { id: 'etf5', name: 'Meezan Pakistan ETF', kind: 'Shariah index ETF, last 5 years to 30 Nov', years: 5, pct: 201.53, perYear: 24.7, sources: [S.fmrEtf] },
+    ],
+    lessons: [
+      'Over 10 years the low-risk cash fund did slightly better than the share fund.',
+      'Over the last 5 years the share fund tripled, more than the cash fund’s 93%.',
+      'The difference is timing: the share fund lost 17% in 2017-18 and 24% in 2018-19, then rose 73% in 2023-24.',
+      'Over the last 12 months the share fund is down about 4%. Nobody could have picked these years in advance.',
+    ],
+  },
+  /** what today's conditions usually mean; how things tend to work, not a forecast */
+  ahead: {
+    now: 'SBP kept the policy rate at 12% on 14 Dec 2026. It expects inflation of 9.7% to fall toward 5 to 7% by June 2027, and gave no hint of the next move.',
+    lines: [
+      { title: 'If inflation falls and SBP cuts rates', text: 'Money market and Sarwa returns fall with it, a few months later. Certificates keep the rate you bought at for their term.' },
+      { title: 'Shares usually like lower rates', text: 'Cheaper loans help companies, and savers move from bank profit into shares. Shares rose sharply while SBP cut rates in 2024 and 2025. It can reverse if inflation comes back.' },
+      { title: 'Today money still earns above inflation', text: 'At 12% with 9.7% inflation, a fund earning about 10.5% keeps your money ahead of rising prices only slightly.' },
+      { title: 'What no one knows', text: 'Which share will jump, and when. A fixed amount every month into an index fund avoids having to guess.' },
+    ],
+    sources: [S.sbpPr, S.brCpi],
+  },
   options: OPTIONS,
   scams: {
     flags: [
