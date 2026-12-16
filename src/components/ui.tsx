@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionContext, useIsPresent, motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
+import { AnimatePresence, MotionContext, useIsPresent, m as motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'

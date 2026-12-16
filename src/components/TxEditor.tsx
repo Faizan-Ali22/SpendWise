@@ -1,7 +1,7 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m as motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, CalendarClock, Delete, Trash2 } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData } from '../lib/store'
 import type { Transaction, TxType } from '../lib/types'
 import { nowTime, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
@@ -12,7 +12,8 @@ import { Press, Segmented, Sheet, springy } from './ui'
 type Editable = Exclude<TxType, 'adjustment'>
 
 export function TxEditor({ open, onClose, initial, defaultType = 'expense', initialDate }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable; initialDate?: string }) {
-  const { data, saveTx, deleteTx, toast } = useStore()
+  const data = useData()
+  const { saveTx, deleteTx, toast } = useActions()
   const isAdj = initial?.type === 'adjustment'
   const [type, setType] = useState<TxType>(defaultType)
   const [amt, setAmt] = useState('')

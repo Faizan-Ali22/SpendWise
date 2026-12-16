@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { useStore } from '../../lib/store'
+import { useActions, useData } from '../../lib/store'
 import { uid } from '../../lib/format'
 import { categoryUse, isUsed, moveTargets } from '../../lib/categories'
 import type { Category } from '../../lib/types'
@@ -8,7 +8,8 @@ import { Press, Segmented, Sheet } from '../../components/ui'
 import { COLORS } from './colors'
 
 export function CategorySheet({ onClose }: { onClose: () => void }) {
-  const { data, saveCategory, deleteCategory, toast } = useStore()
+  const data = useData()
+  const { saveCategory, deleteCategory, toast } = useActions()
   const [name, setName] = useState('')
   const [icon, setIcon] = useState('🏷️')
   const [kind, setKind] = useState<'expense' | 'income'>('expense')
@@ -93,7 +94,7 @@ function plural(n: number, one: string, many = `${one}s`) {
 }
 
 function DeleteCategory({ cat, onClose, onDelete }: { cat: Category; onClose: () => void; onDelete: (moveTo?: string) => void }) {
-  const { data } = useStore()
+  const data = useData()
   const use = categoryUse(data, cat.id)
   const used = isUsed(use)
   const targets = moveTargets(data, cat.id)

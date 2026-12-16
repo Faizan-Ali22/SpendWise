@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Lock, Pencil, Plus } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { dailySpend, inRange, lineSpending, totals } from '../lib/calc'
 import { activePeriod, periodStats } from '../lib/period'
@@ -14,7 +14,8 @@ import { PeriodEditor } from './budget/PeriodEditor'
 import { PlanEditor } from './budget/PlanEditor'
 
 export function Budget() {
-  const { data, setPlan } = useStore()
+  const data = useData()
+  const { setPlan } = useActions()
   const { focusMonth: m, setFocusMonth } = useUI()
   const [editP, setEditP] = useState<PeriodBudget | null | undefined>(undefined)
   const [planOpen, setPlanOpen] = useState(false)

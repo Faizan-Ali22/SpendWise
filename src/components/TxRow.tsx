@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
+import { m as motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { Repeat, Trash2 } from 'lucide-react'
 import type { Account, Category, Transaction } from '../lib/types'
 import { money } from '../lib/format'

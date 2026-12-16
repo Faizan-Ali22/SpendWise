@@ -28,7 +28,11 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 | `main.tsx` | Entry. Installs the scroll guard, wraps `App` in `MotionConfig reducedMotion="user"`. |
 | `App.tsx` | Shell: five tabs (Home, Activity, Stats, Budget, Settings), toasts, the shared transaction editor, bottom tab bar. Provides `UICtx`. |
 | `lib/types.ts` | The data model. `AppData` is the whole saved state. |
-| `lib/store.tsx` | `StoreProvider` / `useStore`: owns `AppData` in React state, saves it, posts repeating entries, runs sync, shows toasts. |
+| `lib/store.tsx` | `StoreProvider` and the hooks components use: `useData()` (the data), `useActions()` (every change, plus `toast`; stable), `useSync()` (sync status and controls). Each is its own context, so a sync check or a toast doesn't redraw every tab. |
+| `lib/sync-engine.ts` | `useSyncedData()`: owns `AppData` in React state, saves it, stamps edits, runs sync, posts repeating entries. |
+| `lib/storage.ts` | Loads and saves the `spendwise:v1` blob. |
+| `lib/toasts.tsx` | Toast messages: `useToast()` to show one, `useToastList()` for the toast bar. |
+| `lib/motion-features.ts` | Framer Motion features, loaded after the first paint through `LazyMotion` in `main.tsx`. Components import `m as motion`; plain `motion` throws (strict mode) because it would pull the whole library into the main bundle. |
 | `lib/sync.ts` | Sync code, key derivation, encrypt/compress, pull/push, per-item stamps and merge. |
 | `lib/calc.ts` | Pure helpers: balances, totals, per-category slices, budget line spending, daily spend. |
 | `lib/period.ts` | "Budget until payday" math: active period, balance-following budgets, per-day allowance. |
@@ -53,7 +57,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 ## State and persistence
 
 - The whole `AppData` is one JSON blob in `localStorage` under `spendwise:v1`. It is loaded through `validate()`; corrupt storage falls back to `emptyData()`.
-- Every change to `data` saves the blob again (one `useEffect` in `store.tsx`).
+- Every change to `data` saves the blob again (one `useEffect` in `sync-engine.ts`).
 - Other keys: `spendwise:sync` (sync code, stamps, deletion marks), `spendwise.activityView` (the Activity tab's view choice), `spendwise:backup` (time of the last backup download) and `spendwise:persist-asked`.
 - `lib/device.ts` asks the browser for persistent storage once there are entries (Safari otherwise may clear site data after 7 days without a visit), and Settings shows whether it was granted. Home shows a backup reminder when sync is off and the last backup is over 14 days old.
 - Personal data never belongs in this repository. Backups are JSON files on the device, and `.gitignore` blocks `spendwise-data*.json` and `*backup*.json`.

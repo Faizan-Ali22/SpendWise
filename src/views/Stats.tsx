@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m as motion } from 'framer-motion'
 import { ArrowLeft, TrendingDown, TrendingUp } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { byCategory, dailySpend, inRange, totals } from '../lib/calc'
 import { addDays, daysInMonth, monthEnd, monthStart, shiftMonth, today } from '../lib/dates'
@@ -11,7 +11,7 @@ import { Donut, DayBars } from '../components/charts'
 import { MonthSwitch } from '../components/MonthSwitch'
 
 export function Stats() {
-  const { data } = useStore()
+  const data = useData()
   const { focusMonth: m, setFocusMonth } = useUI()
   const [kind, setKind] = useState<'expense' | 'income'>('expense')
   const [drill, setDrill] = useState<string | null>(null)

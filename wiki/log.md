@@ -44,3 +44,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Monthly repeating entries can fall on the 29th-31st or "the last day"; never added twice in a month.
 - Deleting a used category moves its entries, repeating entries and budget lines first (`lib/categories.ts`).
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | Smaller first download and fewer redraws
+- Framer Motion features load separately via `LazyMotion` (main bundle about 510 kB to 413 kB).
+- `store.tsx` split into `storage.ts`, `toasts.tsx`, `sync-engine.ts`; data, actions and sync status are separate contexts (`useData`, `useActions`, `useSync`).
+- Updated [architecture-overview](pages/architecture-overview.md).
