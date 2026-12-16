@@ -4,7 +4,13 @@ category: architecture
 summary: How SpendWise is built: one client-only React app, a single data blob in localStorage, optional encrypted sync, deployed to GitHub Pages.
 sources:
   - code scan of src/ at commit 76cf862 (2026-12-16)
-related: []
+  - pull requests 20 to 25 (2026-12-16)
+related:
+  - sync
+  - budgets
+  - repeating-entries
+  - known-bugs
+  - decisions
 updated: 2026-12-16
 ---
 
@@ -25,7 +31,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 | Path | Role |
 |---|---|
-| `main.tsx` | Entry. Installs the scroll guard, wraps `App` in `MotionConfig reducedMotion="user"`. |
+| `main.tsx` | Entry. Installs the scroll guard, registers the service worker in production, wraps `App` in `LazyMotion` and `MotionConfig reducedMotion="user"`. |
 | `App.tsx` | Shell: five tabs (Home, Activity, Stats, Budget, Settings), toasts, the shared transaction editor, bottom tab bar. Provides `UICtx`. |
 | `lib/types.ts` | The data model. `AppData` is the whole saved state. |
 | `lib/store.tsx` | `StoreProvider` and the hooks components use: `useData()` (the data), `useActions()` (every change, plus `toast`; stable), `useSync()` (sync status and controls). Each is its own context, so a sync check or a toast doesn't redraw every tab. |
@@ -64,21 +70,15 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 ## Repeating entries
 
-`postRecurring()` in `lib/posting.ts` runs on open and whenever the tab becomes visible. With sync on it runs only after that sync has pulled, so a device that was closed for a while doesn't post a bill with an amount another device changed, or bring back one it deleted. Posted entries get the id `r-<recurringId>-<date>` and `createdAt` = midnight of their date, so two synced devices post the very same entry. Their sync stamp is also midnight of their date (`autoStamp`), lower than any real edit, so an edit or deletion on another device always wins. Entries with a deletion mark are never posted again.
+Added by each device when the app opens, with deterministic ids so synced devices add the same entry. Details: [Repeating entries](repeating-entries.md).
 
 ## Sync
 
-- A 16-character Crockford base32 code is the only secret. PBKDF2-SHA256 derives both the storage id and an AES-GCM key from it.
-- Data is gzipped (when the browser supports `CompressionStream`) and encrypted in the browser, then stored through `lib/sync-store.ts`. `SyncStore` is a two-method interface (read and write text by id); `textdb.dev` is the one in use (`syncStore`), so moving to another service means adding one implementation. The service only sees ciphertext.
-- `stampChanges()` records a last-edit time per item (`collection:id`) and deletion marks. A repeating rule's `lastPosted` is not an edit. `merge()` keeps the newer edit of each item; a deletion wins when it is newer; equal stamps are settled the same way on every device; a repeating rule keeps the later `lastPosted` of the two copies. Deletion marks older than 90 days are dropped; so a device that was away longer than that doesn't send deleted items back, `merge()` drops a local item the synced copy no longer has when this device already had it at its last sync, it has no deletion mark and it hasn't been touched in 90 days.
-- Importing a backup (Settings) offers "Add missing entries" (`mergeBackup()` in `io.ts`: adds only what's missing, skips anything with a deletion mark, removes nothing) or "Replace everything", which with sync on also deletes or undoes newer entries on every device, and says so.
-- `runSync()` pulls, merges, pushes when the remote copy differs, and retries up to three rounds if you edited during a fetch. It runs on open, on becoming visible or online, every 45 s while visible, and 1.2 s after a local edit.
+Optional, by a shared code, encrypted in the browser, merged per item by last edit. Details: [Sync](sync.md).
 
 ## Budgets
 
-- `activePeriod()` picks the period covering today, else the next upcoming one, else the last one.
-- A period follows the live balance unless `fixedTotal` is set: total = everything owned now + already spent in the period - buffer (default 500). Fixed bills and lines marked `keep` stay as set; the other lines share the rest in proportion to their set amounts.
-- Today's allowance is fixed at the start of the day, so spending today doesn't change it.
+Period budgets (a date range with lines, usually following the live balance) and a monthly A/B plan. Details: [Budgets](budgets.md).
 
 ## Pop-ups and scrolling
 

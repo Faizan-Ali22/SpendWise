@@ -1,0 +1,23 @@
+name: Wiki check
+
+# Checks the wiki against the code: every page is in the index, frontmatter is complete,
+# links resolve and the files pages name still exist. Runs on pull requests and after
+# every merge to main, so a change that leaves the wiki out of date shows up right away.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-wiki.mjs

@@ -49,3 +49,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Framer Motion features load separately via `LazyMotion` (main bundle about 510 kB to 413 kB).
 - `store.tsx` split into `storage.ts`, `toasts.tsx`, `sync-engine.ts`; data, actions and sync status are separate contexts (`useData`, `useActions`, `useSync`).
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] ingest | Glossary, decision records, system pages and a wiki check
+- Added `GLOSSARY.md` and decision records 0001 to 0005 in `docs/adr/`.
+- New pages: [Sync](pages/sync.md), [Budgets](pages/budgets.md), [Repeating entries](pages/repeating-entries.md), [Known bugs and limits](pages/known-bugs.md), [Decisions](pages/decisions.md); the overview now links to them.
+- `scripts/check-wiki.mjs` (`npm run check:wiki`) runs on pull requests and after every push to `main` (`.github/workflows/wiki.yml`).
