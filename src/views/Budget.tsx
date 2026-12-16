@@ -66,7 +66,7 @@ export function Budget() {
                   {ps.live && <div className="text-[11px] text-muted">Follows what you have left · minimum emergency {money(ps.buffer)}</div>}
                   {ps.state === 'live' && (
                     <div className="rounded-xl bg-white/8 px-2.5 py-1.5 text-xs">
-                      <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.perDay))}</span> a day for everyday spending
+                      <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.todayAllowance))}</span> a day for everyday spending
                       {ps.reserved > 0 && <span className="text-muted"> ({money(ps.reserved)} kept for bills)</span>}
                     </div>
                   )}
