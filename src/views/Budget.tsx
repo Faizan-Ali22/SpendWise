@@ -7,7 +7,7 @@ import { activePeriod, periodStats } from '../lib/period'
 import { addDays, diffDays, fmtShort, monthEnd, monthStart, today } from '../lib/dates'
 import { money, pct } from '../lib/format'
 import type { PeriodBudget } from '../lib/types'
-import { Bar, Empty, Press, Ring, Segmented, Tile } from '../components/ui'
+import { Bar, Empty, Press, Ring, ringLabel, Segmented, Tile } from '../components/ui'
 import { DayBars } from '../components/charts'
 import { MonthSwitch } from '../components/MonthSwitch'
 import { PeriodEditor } from './budget/PeriodEditor'
@@ -46,7 +46,14 @@ export function Budget() {
           <>
             <Tile liquid onClick={() => setEditP(period)}>
               <div className="flex items-center gap-3 sm:gap-4">
-                <Ring value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 104 : 120} stroke={window.innerWidth < 400 ? 10 : 12}>
+                <Ring
+                  value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0}
+                  time={ps.state === 'live' && ps.span > 0 ? ps.daysLeft / ps.span : undefined}
+                  size={120}
+                  stroke={12}
+                  className="h-[104px] w-[104px] sm:h-[120px] sm:w-[120px]"
+                  label={ringLabel(ps)}
+                >
                   <div>
                     <div className="figure whitespace-nowrap text-[clamp(.95rem,4.4vw,1.25rem)]">{money(ps.remaining)}</div>
                     <div className="text-xs text-muted">left</div>

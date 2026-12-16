@@ -10,7 +10,7 @@ import { money, pct, uid } from '../lib/format'
 import { upcoming } from '../lib/recurring'
 import { backupDue, lastBackup } from '../lib/device'
 import { download } from '../lib/io'
-import { Bar, Empty, Press, Ring, Tile } from '../components/ui'
+import { Bar, Empty, Press, Ring, ringLabel, Tile } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 
 export function Home() {
@@ -163,7 +163,14 @@ export function Home() {
       <Tile className="col-span-2" delay={0.05} onClick={() => go('budget')}>
         {ps && period ? (
           <div className="flex items-center gap-3 sm:gap-4">
-            <Ring value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 80 : 104} stroke={window.innerWidth < 400 ? 8 : 10}>
+            <Ring
+              value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0}
+              time={ps.state === 'live' && ps.span > 0 ? ps.daysLeft / ps.span : undefined}
+              size={104}
+              stroke={10}
+              className="h-20 w-20 sm:h-[104px] sm:w-[104px]"
+              label={ringLabel(ps)}
+            >
               <div>
                 <div className="figure text-lg leading-tight">{ps.daysLeft}</div>
                 <div className="text-xs text-muted">{ps.daysLeft === 1 ? 'day left' : 'days left'}</div>

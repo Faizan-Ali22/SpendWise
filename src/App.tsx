@@ -102,8 +102,8 @@ function Shell() {
       </div>
 
       {/* floating liquid-glass dock */}
-      <nav className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
-        <div className="liquid liquid-spin flex items-center gap-1 rounded-[30px] bg-[#07111c]/40 p-1.5">
+      <nav className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 sm:px-4">
+        <div className="liquid liquid-spin flex items-center gap-0.5 rounded-[30px] bg-[#07111c]/40 p-1.5 sm:gap-1">
           {TABS.slice(0, 2).map((t) => (
             <NavBtn key={t.id} t={t} active={tab === t.id} onClick={() => go(t.id)} />
           ))}
@@ -129,7 +129,7 @@ function Shell() {
 function NavBtn({ t, active, onClick }: { t: (typeof TABS)[number]; active: boolean; onClick: () => void }) {
   const Icon = t.icon
   return (
-    <Press onClick={onClick} aria-label={t.label} aria-current={active ? 'page' : undefined} className={`relative grid h-12 w-12 place-items-center rounded-[20px] sm:w-16 ${active ? 'text-white' : 'text-white/50'}`}>
+    <Press onClick={onClick} aria-label={t.label} aria-current={active ? 'page' : undefined} className={`relative grid h-14 w-[3.25rem] place-items-center rounded-[20px] sm:w-16 ${active ? 'text-white' : 'text-white/60'}`}>
       {active && (
         <motion.span
           layoutId="dock-blob"
@@ -140,7 +140,7 @@ function NavBtn({ t, active, onClick }: { t: (typeof TABS)[number]; active: bool
       )}
       <span className="relative flex flex-col items-center">
         <Icon size={20} />
-        <span className="mt-0.5 hidden text-[10px] sm:block">{t.label}</span>
+        <span className="mt-1 text-[11px] leading-none">{t.label}</span>
       </span>
     </Press>
   )
