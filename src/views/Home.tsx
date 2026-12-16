@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { m as motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet, X } from 'lucide-react'
+import { CalendarClock, Check, ChevronDown, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet, X } from 'lucide-react'
 import { useActions, useData, useSync } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
@@ -69,6 +69,13 @@ export function Home() {
   const live = ps?.state === 'live'
   // one alert at a time: the minimum emergency comes before the backup reminder
   const banner = underMin && !hidden.includes('min') ? { kind: 'min' as const } : remindBackup && !hidden.includes('backup') ? { kind: 'backup' as const } : null
+  // first run: nothing logged yet except balance fixes, so show the three setup steps
+  const firstRun = !data.transactions.some((x) => x.type !== 'adjustment') && !hidden.includes('start')
+  const setup = [
+    { label: "Set each account's real balance", done: data.transactions.some((x) => x.type === 'adjustment'), act: () => go('settings') },
+    { label: 'Set a budget until payday', done: data.periodBudgets.length > 0, act: () => go('budget') },
+    { label: 'Add your first expense', done: false, act: () => openEditor() },
+  ]
   const fixedLines = period ? period.lines.filter((l) => l.fixed) : []
   const keptFor = fixedLines.length === 1 ? fixedLines[0].label.replace(/\s*\(.*?\)/g, '').trim() || 'bills' : 'bills'
 
@@ -101,6 +108,33 @@ export function Home() {
             <X size={16} />
           </Press>
         </div>
+      )}
+      {firstRun && (
+        <Tile tilt={false} className="col-span-2 md:col-span-4" delay={0}>
+          <div className="flex items-start gap-3">
+            <Sparkles size={18} className="mt-0.5 shrink-0 text-cyan-300" />
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">Start in three steps</div>
+              <p className="text-xs text-muted">Moving from another phone? Import a backup or turn on sync in Settings.</p>
+            </div>
+            <Press onClick={() => setHidden((h) => [...h, 'start'])} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-white/60" aria-label="Hide setup steps">
+              <X size={16} />
+            </Press>
+          </div>
+          <ol className="mt-3 grid gap-2">
+            {setup.map((s, i) => (
+              <li key={s.label}>
+                <Press onClick={s.act} className="flex min-h-11 w-full items-center gap-3 rounded-2xl bg-white/[.05] px-3 text-left text-sm">
+                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${s.done ? 'bg-emerald-400/20 text-emerald-300' : 'bg-white/10'}`}>
+                    {s.done ? <Check size={14} /> : i + 1}
+                  </span>
+                  <span className={`flex-1 ${s.done ? 'text-muted line-through' : ''}`}>{s.label}</span>
+                  <ChevronRight size={16} className="shrink-0 text-white/40" />
+                </Press>
+              </li>
+            ))}
+          </ol>
+        </Tile>
       )}
       {/* Hero: what you can spend today, then your balance */}
       <Tile liquid className="col-span-2 md:row-span-2 md:p-7" delay={0}>
