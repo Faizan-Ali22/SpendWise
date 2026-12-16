@@ -12,7 +12,7 @@ export function TxRow({ t, cat, acc, toAcc, onOpen, onDelete }: { t: Transaction
   }
   const icon = t.type === 'transfer' ? '🔄' : t.type === 'adjustment' ? '⚖️' : cat?.icon ?? '❔'
   const title = t.note || (t.type === 'transfer' ? 'Transfer' : t.type === 'adjustment' ? 'Balance adjustment' : cat?.name ?? 'Entry')
-  const sub = t.type === 'transfer' ? `${acc?.name ?? '?'} → ${toAcc?.name ?? '?'}` : t.type === 'adjustment' ? `${acc?.name ?? ''} · not counted in stats` : `${cat?.name ?? 'Uncategorized'} · ${acc?.name ?? ''}`
+  const sub = t.type === 'transfer' ? `${acc?.name ?? '?'} → ${toAcc?.name ?? '?'}` : t.type === 'adjustment' ? `${acc?.name ?? ''} · not counted in stats` : t.note ? `${cat?.name ?? 'Uncategorized'} · ${acc?.name ?? ''}` : acc?.name ?? ''
   const color = t.type === 'income' ? 'text-emerald-300' : t.type === 'transfer' ? 'text-cyan-300' : t.type === 'adjustment' ? 'text-amber-200' : 'text-white'
   const amt = t.type === 'income' ? money(t.amount, true) : t.type === 'expense' ? money(-t.amount) : t.type === 'adjustment' ? money(t.amount, true) : money(t.amount)
   return (

@@ -252,12 +252,38 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   )
 }
 
-export function Ring({ value, size = 92, stroke = 10, color = 'url(#ringGrad)', children }: { value: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
+/**
+ * Progress ring. `value` fills the ring; `time` (optional, 0 to 1) puts a white dot where the
+ * fill would be if spending kept pace with the calendar. `className` sets the size with CSS
+ * (so it follows the screen width); without it the ring is `size` pixels.
+ */
+export function Ring({
+  value,
+  time,
+  size = 92,
+  stroke = 10,
+  color = 'url(#ringGrad)',
+  className,
+  label,
+  children,
+}: {
+  value: number
+  time?: number
+  size?: number
+  stroke?: number
+  color?: string
+  className?: string
+  label?: string
+  children?: ReactNode
+}) {
   const r = (size - stroke) / 2
+  const c = size / 2
   const v = Math.max(0, Math.min(1, value))
+  const tm = time === undefined ? undefined : Math.max(0, Math.min(1, time))
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+    <div className={`relative grid shrink-0 place-items-center ${className ?? ''}`} style={className ? undefined : { width: size, height: size }} title={label}>
+      {label && <span className="sr-only">{label}</span>}
+      <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90" aria-hidden>
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#3b82f6" />
@@ -277,6 +303,9 @@ export function Ring({ value, size = 92, stroke = 10, color = 'url(#ringGrad)', 
           animate={{ pathLength: v }}
           transition={{ type: 'spring', stiffness: 60, damping: 16 }}
         />
+        {tm !== undefined && tm > 0 && tm < 1 && (
+          <circle cx={c + r * Math.cos(2 * Math.PI * tm)} cy={c + r * Math.sin(2 * Math.PI * tm)} r={stroke / 2.4} fill="white" stroke="#07111c" strokeWidth={1.5} />
+        )}
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>
@@ -314,4 +343,12 @@ export function Background() {
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="py-8 text-center text-sm text-muted">{children}</div>
+}
+
+/** what the budget ring shows, in words: for screen readers and the hover tooltip */
+export function ringLabel(ps: { total: number; remaining: number; daysLeft: number; span: number; state: string }) {
+  const money = ps.total > 0 ? Math.round((Math.max(0, ps.remaining) / ps.total) * 100) : 0
+  if (ps.state !== 'live' || ps.span <= 0) return `${money}% of the budget left`
+  const time = Math.round((ps.daysLeft / ps.span) * 100)
+  return `${money}% of the budget left, ${time}% of the days left (white dot)`
 }
