@@ -10,3 +10,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-16] ingest | Architecture overview
 - Source: read-only scan of `src/` at commit 76cf862.
 - Created [architecture-overview](pages/architecture-overview.md) and listed it under Architecture in `index.md`.
+
+## [2026-12-16] update | Tailwind skips the wiki
+- `src/index.css` now has `@source not` lines for `wiki/`, `.claude/` and `CLAUDE.md`; built CSS is byte-identical to before the wiki.
+- Updated [architecture-overview](pages/architecture-overview.md).
