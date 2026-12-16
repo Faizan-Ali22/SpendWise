@@ -65,6 +65,15 @@ case "${OSTYPE:-}" in
     fi ;;
 esac
 
+# setup installs Bun into ~/.local/bin when it is missing, but part of gstack's
+# build calls plain `bun`. On a fresh computer or a cloud container that folder
+# is often not on PATH yet, so add it (and Bun's own default folder) here.
+home_u="${HOME:-${USERPROFILE:-}}"
+case "${OSTYPE:-}" in
+  msys*|cygwin*|win32*) command -v cygpath >/dev/null 2>&1 && home_u="$(cygpath -u "$home_u" 2>/dev/null || printf '%s' "$home_u")" ;;
+esac
+[ -n "$home_u" ] && PATH="$home_u/.local/bin:$home_u/.bun/bin:$PATH" && export PATH
+
 mkdir -p -- "$skills" && mkdir -- "$lock" 2>/dev/null || exit 0
 
 (
