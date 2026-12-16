@@ -4,6 +4,7 @@ import { emptyData } from './defaults'
 import { uid } from './format'
 import { mergeBackup, validate } from './io'
 import { postRecurring } from './posting'
+import { askToKeep } from './device'
 import { loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type Stamps, type SyncMeta } from './sync'
 
 const KEY = 'spendwise:v1'
@@ -146,12 +147,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return inflight.current
   }, [])
 
+  // once there's something to lose, ask the browser not to clear it on its own
+  const askedKeep = useRef(false)
+
   // save locally, note what changed, and send changes to other devices
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(data))
     } catch {
       toast('Could not save on this device (storage full?)')
+    }
+    if (!askedKeep.current && data.transactions.length) {
+      askedKeep.current = true
+      void askToKeep()
     }
     if (prev.current === data) return
     // anything that changed on top of data from the sync copy (or since the last save) is an edit

@@ -1,6 +1,7 @@
 import type { AppData } from './types'
 import { emptyData } from './defaults'
 import { today } from './dates'
+import { noteBackup } from './device'
 
 export function validate(raw: unknown): AppData {
   if (!raw || typeof raw !== 'object') throw new Error('Not a SpendWise file')
@@ -28,6 +29,7 @@ export function download(data: AppData) {
   document.body.appendChild(a)
   a.click()
   a.remove()
+  noteBackup()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
