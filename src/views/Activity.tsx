@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { m as motion } from 'framer-motion'
-import { CalendarCheck, Plus, Search } from 'lucide-react'
+import { CalendarCheck, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useActions, useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { inCats, inRange, sortTx, totals } from '../lib/calc'
@@ -149,6 +149,10 @@ function DailyList({ onDay }: { onDay: (d: string) => void }) {
   const [q, setQ] = useState('')
   const [type, setType] = useState<TxType | 'all'>('all')
   const [cat, setCat] = useState<string>('all')
+  // type and category filters fold away behind one button; they stay open while one is set
+  const [showFilters, setShowFilters] = useState(false)
+  const activeFilters = (type !== 'all' ? 1 : 0) + (cat !== 'all' ? 1 : 0)
+  const filtersOpen = showFilters || activeFilters > 0
   const idx = useMemo(() => new Map(data.categories.map((c) => [c.id, c])), [data.categories])
   const accIdx = useMemo(() => new Map(data.accounts.map((a) => [a.id, a])), [data.accounts])
 
@@ -183,8 +187,18 @@ function DailyList({ onDay }: { onDay: (d: string) => void }) {
       </div>
       <div className="glass flex items-center gap-2 rounded-2xl px-4 py-1">
         <Search size={16} className="text-white/40" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes, categories, amounts" className="w-full bg-transparent py-2.5 outline-none placeholder:text-white/35" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes, categories, amounts" aria-label="Search entries" className="w-full bg-transparent py-2.5 outline-none placeholder:text-white/35" />
+        <Press
+          onClick={() => setShowFilters((v) => !v)}
+          aria-expanded={filtersOpen}
+          aria-label={activeFilters ? `Filters, ${activeFilters} on` : 'Filters'}
+          className={`-mr-2 flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs ${activeFilters ? 'bg-cyan-300/15 text-cyan-200' : 'text-white/60'}`}
+        >
+          <SlidersHorizontal size={16} />
+          {activeFilters > 0 && <span className="figure">{activeFilters}</span>}
+        </Press>
       </div>
+      {filtersOpen && (
       <div className="no-scrollbar flex gap-2 overflow-x-auto">
         {(['all', 'expense', 'income', 'transfer', 'adjustment'] as const).map((v) => (
           <Press key={v} onClick={() => setType(v)} className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-xs capitalize ${type === v ? 'bg-white text-black' : 'bg-white/6 text-white/70'}`}>
@@ -199,7 +213,20 @@ function DailyList({ onDay }: { onDay: (d: string) => void }) {
             </option>
           ))}
         </select>
+        {activeFilters > 0 && (
+          <Press
+            onClick={() => {
+              setType('all')
+              setCat('all')
+              setShowFilters(false)
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-xs text-cyan-200"
+          >
+            Clear
+          </Press>
+        )}
       </div>
+      )}
       {groups.length === 0 && (
         <Tile>
           <Empty>No entries match.</Empty>
