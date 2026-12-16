@@ -19,3 +19,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Added `docs/agents/` (GitHub issue tracker, default triage labels, single-context domain docs) and the Agent skills section in `CLAUDE.md`.
 - Tailwind now scans only `src/` (`source("../src")` in `src/index.css`) instead of excluding folders one by one; built CSS still byte-identical.
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | gstack auto-install
+- Added `.claude/hooks/install-gstack.sh` as a SessionStart hook: installs gstack in the background on any computer that doesn't have it yet.

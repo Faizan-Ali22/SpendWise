@@ -37,6 +37,8 @@ Entry points, so each job has one owner:
 
 pstack and mattpocock-skills both ship `tdd` and `teach`. Claude Code keeps them apart by plugin prefix, so nothing is installed twice; use the mattpocock version for TDD as above.
 
+gstack's slash commands are compiled per computer into `~/.claude/skills/gstack`. `.claude/hooks/install-gstack.sh` runs when a Claude Code session starts: if gstack isn't installed, it clones and builds it in the background (log in `~/.claude/skills/.gstack-install.log`), and otherwise does nothing. Restart Claude Code once it finishes. If it fails, run `/gstack:gstack-setup`.
+
 ## Wiki
 
 Follows Karpathy's LLM wiki pattern. This section is its schema.

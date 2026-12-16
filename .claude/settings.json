@@ -23,5 +23,19 @@
         "repo": "anthropics/claude-plugins-official"
       }
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/install-gstack.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }
