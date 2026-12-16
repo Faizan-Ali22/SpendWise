@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { m as motion } from 'framer-motion'
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet, X } from 'lucide-react'
 import { useActions, useData, useSync } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
@@ -18,6 +18,9 @@ export function Home() {
   const sync = useSync()
   const { saveTx, deleteTx, toast } = useActions()
   const [backedUp, setBackedUp] = useState(false)
+  const [showAccounts, setShowAccounts] = useState(false)
+  // alerts you hid stay hidden until the app is opened again
+  const [hidden, setHidden] = useState<string[]>([])
   const remindBackup = !backedUp && backupDue(data.transactions.length, !!sync.code, lastBackup())
   const { openEditor, go } = useUI()
   const t = today()
@@ -63,79 +66,97 @@ export function Home() {
   const underMin = minEmergency > 0 && data.transactions.length > 0 && bal.total < minEmergency
 
   const allowLeft = ps ? ps.todayAllowance - ps.todayFlexSpent : 0
+  const live = ps?.state === 'live'
+  // one alert at a time: the minimum emergency comes before the backup reminder
+  const banner = underMin && !hidden.includes('min') ? { kind: 'min' as const } : remindBackup && !hidden.includes('backup') ? { kind: 'backup' as const } : null
   const fixedLines = period ? period.lines.filter((l) => l.fixed) : []
   const keptFor = fixedLines.length === 1 ? fixedLines[0].label.replace(/\s*\(.*?\)/g, '').trim() || 'bills' : 'bills'
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-      {underMin && (
-        <div role="alert" className="col-span-2 flex items-start gap-3 rounded-3xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 md:col-span-4">
-          <ShieldAlert size={20} className="mt-0.5 shrink-0 text-amber-300" />
-          <div className="text-sm leading-snug">
-            <div className="font-semibold text-amber-100">You're under your minimum emergency</div>
-            <div className="text-amber-100/75">
-              You have {money(bal.total)} and your rule is to keep at least {money(minEmergency)}. Hold off on anything that isn't essential.
-            </div>
+      {banner && (
+        <div
+          role={banner.kind === 'min' ? 'alert' : 'status'}
+          className={`col-span-2 flex items-center gap-3 rounded-3xl border py-1.5 pl-4 pr-1.5 md:col-span-4 ${banner.kind === 'min' ? 'border-amber-300/30 bg-amber-400/10' : 'border-sky-300/25 bg-sky-400/10'}`}
+        >
+          {banner.kind === 'min' ? <ShieldAlert size={18} className="shrink-0 text-amber-300" /> : <Download size={18} className="shrink-0 text-sky-300" />}
+          <div className={`min-w-0 flex-1 text-sm leading-snug ${banner.kind === 'min' ? 'text-amber-100' : 'text-sky-100'}`}>
+            {banner.kind === 'min'
+              ? `You have ${money(bal.total)}, under your ${money(minEmergency)} minimum. Keep to essentials.`
+              : 'Your entries are only on this device. Back up to keep a copy.'}
           </div>
-        </div>
-      )}
-      {remindBackup && (
-        <div role="status" className="col-span-2 flex items-center gap-3 rounded-3xl border border-sky-300/25 bg-sky-400/10 px-4 py-3 md:col-span-4">
-          <Download size={20} className="shrink-0 text-sky-300" />
-          <div className="flex-1 text-sm leading-snug">
-            <div className="font-semibold text-sky-100">Back up your entries</div>
-            <div className="text-sky-100/75">They're only on this device, and a browser can clear them. A backup file keeps a copy.</div>
-          </div>
-          <Press
-            onClick={() => {
-              download(data)
-              setBackedUp(true)
-              toast('Backup saved')
-            }}
-            className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-black"
-          >
-            Back up
+          {banner.kind === 'backup' && (
+            <Press
+              onClick={() => {
+                download(data)
+                setBackedUp(true)
+                toast('Backup saved')
+              }}
+              className="min-h-11 shrink-0 rounded-full bg-white px-4 text-xs font-semibold text-black"
+            >
+              Back up
+            </Press>
+          )}
+          <Press onClick={() => setHidden((h) => [...h, banner.kind])} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white/60" aria-label="Hide for now">
+            <X size={16} />
           </Press>
         </div>
       )}
-      {/* Balance hero */}
+      {/* Hero: what you can spend today, then your balance */}
       <Tile liquid className="col-span-2 md:row-span-2 md:p-7" delay={0}>
         <div className="flex items-center justify-between">
           <span className="tile-label flex items-center gap-1.5">
-            <Wallet size={13} /> Spendable now
+            {live ? (
+              <>
+                <Flame size={13} className={allowLeft < 0 ? 'text-rose-300' : 'text-amber-300'} /> {allowLeft < 0 ? "Over today's limit" : 'Free to spend today'}
+              </>
+            ) : (
+              <>
+                <Wallet size={13} /> Spendable now
+              </>
+            )}
           </span>
           <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs text-muted">{fmtDay(t)}</span>
         </div>
-        <motion.div key={bal.spendable} initial={{ scale: 0.92, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>
-          {money(bal.spendable)}
+        <motion.div
+          key={live ? allowLeft : bal.spendable}
+          initial={{ scale: 0.92, opacity: 0.4 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${(live ? allowLeft : bal.spendable) < 0 ? 'text-rose-300' : ''}`}
+        >
+          {money(live ? Math.abs(allowLeft) : bal.spendable)}
         </motion.div>
-        <div className="mt-1 text-sm text-muted">Everything you own: {money(bal.total)}</div>
-        <div className="mt-5 grid gap-2">
-          {data.accounts
-            .filter((a) => !a.archived)
-            .map((a) => {
-              const v = bal.byAccount.get(a.id) ?? 0
-              return (
-                <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
-                  <span className="flex-1 text-sm">{a.name}</span>
-                  {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}
-                  <span className={`figure text-sm ${v < 0 ? 'text-rose-300' : ''}`}>{money(v)}</span>
-                </div>
-              )
-            })}
+        <div className="mt-1 text-sm text-muted">
+          {live && ps ? `${money(ps.todayAllowance)} a day · ${money(ps.todayFlexSpent)} spent today` : `Everything you own: ${money(bal.total)}`}
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <Press onClick={() => openEditor(null, 'expense')} className="liquid flex flex-col items-center gap-1 rounded-2xl py-3 text-xs font-semibold">
-            <ArrowUpRight size={18} className="text-rose-300" /> Expense
-          </Press>
-          <Press onClick={() => openEditor(null, 'income')} className="liquid flex flex-col items-center gap-1 rounded-2xl py-3 text-xs font-semibold">
-            <ArrowDownLeft size={18} className="text-emerald-300" /> Income
-          </Press>
-          <Press onClick={() => openEditor(null, 'transfer')} className="liquid flex flex-col items-center gap-1 rounded-2xl py-3 text-xs font-semibold">
-            <span className="text-base leading-none text-cyan-300">⇄</span> Transfer
-          </Press>
-        </div>
+        <Press
+          onClick={() => setShowAccounts((v) => !v)}
+          className="mt-4 flex min-h-11 w-full items-center gap-3 rounded-2xl bg-white/[.04] px-3 text-sm"
+          aria-expanded={showAccounts}
+        >
+          <Wallet size={16} className="shrink-0 text-white/50" />
+          <span className="flex-1 text-left">{live ? 'Spendable now' : 'Accounts'}</span>
+          {live && <span className={`figure ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>{money(bal.spendable)}</span>}
+          <ChevronDown size={16} className={`shrink-0 text-white/50 transition-transform ${showAccounts ? 'rotate-180' : ''}`} />
+        </Press>
+        {showAccounts && (
+          <div className="mt-2 grid gap-2">
+            {data.accounts
+              .filter((a) => !a.archived)
+              .map((a) => {
+                const v = bal.byAccount.get(a.id) ?? 0
+                return (
+                  <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
+                    <span className="flex-1 text-sm">{a.name}</span>
+                    {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}
+                    <span className={`figure text-sm ${v < 0 ? 'text-rose-300' : ''}`}>{money(v)}</span>
+                  </div>
+                )
+              })}
+            {live && <div className="px-3 text-xs text-muted">Everything you own: {money(bal.total)}</div>}
+          </div>
+        )}
       </Tile>
 
       {/* Budget-until tile */}
@@ -154,15 +175,9 @@ export function Home() {
               <div className="text-xs text-muted">
                 left of {money(ps.total)} · {fmtShort(period.start)} to {fmtShort(period.end)}
               </div>
-              {ps.state === 'live' && (
-                <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-xs">
-                  <Flame size={12} className={allowLeft < 0 ? 'text-rose-300' : 'text-amber-300'} />
-                  {allowLeft >= 0 ? `${money(allowLeft)} free to spend today` : `${money(-allowLeft)} over today's limit`}
-                </div>
-              )}
-              {ps.state === 'live' && (
+              {ps.state === 'live' && ps.reserved > 0 && (
                 <div className="mt-1.5 truncate text-xs text-muted">
-                  {money(ps.todayAllowance)} a day{ps.reserved > 0 ? ` · ${money(ps.reserved)} kept for ${keptFor}` : ''}
+                  {money(ps.reserved)} kept for {keptFor}
                 </div>
               )}
             </div>
