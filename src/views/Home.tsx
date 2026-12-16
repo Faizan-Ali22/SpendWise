@@ -104,7 +104,7 @@ export function Home() {
           <span className="tile-label flex items-center gap-1.5">
             <Wallet size={13} /> Spendable now
           </span>
-          <span className="rounded-full bg-white/8 px-2.5 py-1 text-[11px] text-muted">{fmtDay(t)}</span>
+          <span className="rounded-full bg-white/8 px-2.5 py-1 text-xs text-muted">{fmtDay(t)}</span>
         </div>
         <motion.div key={bal.spendable} initial={{ scale: 0.92, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className={`figure mt-3 whitespace-nowrap text-[clamp(2.25rem,12.5vw,3rem)] md:text-[clamp(2.75rem,5vw,3.75rem)] ${bal.spendable < 0 ? 'text-rose-300' : ''}`}>
           {money(bal.spendable)}
@@ -119,7 +119,7 @@ export function Home() {
                 <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
                   <span className="flex-1 text-sm">{a.name}</span>
-                  {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[10px] text-cyan-200">kept aside</span>}
+                  {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}
                   <span className={`figure text-sm ${v < 0 ? 'text-rose-300' : ''}`}>{money(v)}</span>
                 </div>
               )
@@ -145,7 +145,7 @@ export function Home() {
             <Ring value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 80 : 104} stroke={window.innerWidth < 400 ? 8 : 10}>
               <div>
                 <div className="figure text-lg leading-tight">{ps.daysLeft}</div>
-                <div className="text-[10px] text-muted">{ps.daysLeft === 1 ? 'day left' : 'days left'}</div>
+                <div className="text-xs text-muted">{ps.daysLeft === 1 ? 'day left' : 'days left'}</div>
               </div>
             </Ring>
             <div className="min-w-0 flex-1">
@@ -161,7 +161,7 @@ export function Home() {
                 </div>
               )}
               {ps.state === 'live' && (
-                <div className="mt-1.5 truncate text-[11px] text-muted">
+                <div className="mt-1.5 truncate text-xs text-muted">
                   {money(ps.todayAllowance)} a day{ps.reserved > 0 ? ` · ${money(ps.reserved)} kept for ${keptFor}` : ''}
                 </div>
               )}
@@ -268,7 +268,7 @@ export function Home() {
               <div key={r.id + d} className="flex items-center justify-between text-sm">
                 <span className="truncate">
                   {idx.get(r.categoryId)?.icon} {r.note}
-                  <span className="block text-[11px] text-muted">{fmtDay(d)}</span>
+                  <span className="block text-xs text-muted">{fmtDay(d)}</span>
                 </span>
                 <span className="figure">{money(r.amount)}</span>
               </div>

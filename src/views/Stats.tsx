@@ -70,7 +70,7 @@ export function Stats() {
         <Tile className="!p-3 sm:!p-4" delay={0.1}>
           <div className="tile-label">Saved</div>
           <div className={`figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] md:text-2xl ${tt.net < 0 ? 'text-rose-300' : 'text-cyan-200'}`}>{money(tt.net, true)}</div>
-          {tt.income > 0 && <div className="text-[11px] text-muted">{pct(tt.net / tt.income)} of income</div>}
+          {tt.income > 0 && <div className="text-xs text-muted">{pct(tt.net / tt.income)} of income</div>}
         </Tile>
       </div>
 
@@ -114,21 +114,21 @@ export function Stats() {
                     </div>
                     <Bar value={s.value / slices[0].value} color={`linear-gradient(90deg, ${s.color}99, ${s.color})`} />
                     {((before > 0 && Math.abs(delta) >= 1) || canDrill) && (
-                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                         {before > 0 && Math.abs(delta) >= 1 ? (
                           <span className={`flex items-center gap-1 whitespace-nowrap ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
                             {delta > 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
                             {money(Math.abs(delta))} {delta > 0 ? 'more' : 'less'}
                           </span>
                         ) : <span />}
-                        {canDrill && <span className="whitespace-nowrap text-[10px] text-faint">Tap for breakdown</span>}
+                        {canDrill && <span className="whitespace-nowrap text-xs text-faint">Tap for breakdown</span>}
                       </div>
                     )}
                   </Press>
                 )
               })}
             </div>
-            <p className="mt-2 text-center text-[11px] text-faint">"More" and "less" compare with the month before. Transfers and balance adjustments are left out.</p>
+            <p className="mt-2 text-center text-xs text-faint">"More" and "less" compare with the month before. Transfers and balance adjustments are left out.</p>
           </>
         ) : (
           <Empty>No {kind === 'expense' ? 'spending' : 'income'} this month.</Empty>

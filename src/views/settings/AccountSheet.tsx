@@ -59,7 +59,7 @@ export function AccountSheet({ acc, onClose }: { acc: Account | null; onClose: (
               </Press>
             </div>
             <input className="field mt-2 !py-2 text-sm" placeholder="Reason (optional)" value={why} onChange={(e) => setWhy(e.target.value)} />
-            <p className="mt-2 text-[11px] text-faint">Adds a labeled adjustment. It changes the balance but not your income or spending totals.</p>
+            <p className="mt-2 text-xs text-faint">Adds a labeled adjustment. It changes the balance but not your income or spending totals.</p>
           </div>
         )}
         <div className="flex gap-2">

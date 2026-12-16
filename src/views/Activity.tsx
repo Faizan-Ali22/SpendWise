@@ -136,7 +136,7 @@ export function Activity() {
 function Sum({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
     <div className="min-w-0 px-1">
-      <div className="text-[11px] text-muted">{label}</div>
+      <div className="text-xs text-muted">{label}</div>
       <div className={`figure truncate text-[clamp(14px,4vw,19px)] ${className}`}>{value}</div>
     </div>
   )

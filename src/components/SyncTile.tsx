@@ -70,7 +70,7 @@ export function SyncTile({ delay = 0 }: { delay?: number }) {
       <div className="mb-3 flex items-center justify-between">
         <span className="tile-label flex items-center gap-1.5">{on ? <Cloud size={12} /> : <CloudOff size={12} />} Sync across devices</span>
         {on && (
-          <span className={`flex items-center gap-1 text-[11px] ${sync.status === 'error' ? 'text-rose-300' : 'text-muted'}`}>
+          <span className={`flex items-center gap-1 text-xs ${sync.status === 'error' ? 'text-rose-300' : 'text-muted'}`}>
             {sync.status === 'syncing' ? <Loader2 size={12} className="animate-spin" /> : sync.status === 'error' ? null : <Check size={12} className="text-emerald-300" />}
             {sync.status === 'syncing' ? 'Syncing' : sync.status === 'error' ? 'Not synced' : `Synced ${ago(sync.lastSync)}`}
           </span>
@@ -90,7 +90,7 @@ export function SyncTile({ delay = 0 }: { delay?: number }) {
             </button>
           </div>
           {sync.status === 'error' && sync.error && <p className="mt-2 text-xs text-rose-300">{sync.error}</p>}
-          <p className="mt-2 text-[11px] text-faint">Enter this code on any phone or browser to see the same entries. Anyone with the code can see and change them, so keep it private.</p>
+          <p className="mt-2 text-xs text-faint">Enter this code on any phone or browser to see the same entries. Anyone with the code can see and change them, so keep it private.</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Press onClick={syncNow} className="liquid flex items-center justify-center gap-1.5 rounded-2xl py-3 text-xs font-semibold">
               <RefreshCw size={14} /> Sync now
@@ -117,7 +117,7 @@ export function SyncTile({ delay = 0 }: { delay?: number }) {
             </Press>
           </div>
           {sync.status === 'error' && sync.error && <p className="mt-2 text-xs text-rose-300">{sync.error}</p>}
-          <p className="mt-2 text-[11px] text-faint">Create the code on the device that has your entries, then enter it everywhere else.</p>
+          <p className="mt-2 text-xs text-faint">Create the code on the device that has your entries, then enter it everywhere else.</p>
         </>
       )}
 

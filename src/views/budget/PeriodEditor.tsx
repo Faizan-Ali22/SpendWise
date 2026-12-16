@@ -56,7 +56,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
                   onChange={(e) => setP({ ...p, buffer: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
                 />
               </label>
-              <p className="text-[11px] leading-relaxed text-faint">
+              <p className="text-xs leading-relaxed text-faint">
                 Money you never go below. The budget is everything you own minus this, and it updates by itself whenever you add an entry or change a balance. You get a warning before an entry takes you under it. Bills stay kept aside. The other lines grow or shrink in the same proportion as the amounts you set, unless you tick Keep this amount.
               </p>
               {runningNow && (
@@ -69,7 +69,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
               )}
             </div>
           ) : (
-            <p className="mt-3 text-[11px] text-faint">The budget is the total of the lines below and stays the same.</p>
+            <p className="mt-3 text-xs text-faint">The budget is the total of the lines below and stays the same.</p>
           )}
         </div>
         {p.lines.map((l) => (
@@ -95,7 +95,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
               )}
             </div>
             {follow && runningNow && !l.fixed && !l.keep && (
-              <div className="mb-2 text-[11px] text-cyan-200/80">Right now: {money(preview.lines.find((x) => x.id === l.id)?.amount ?? 0)}</div>
+              <div className="mb-2 text-xs text-cyan-200/80">Right now: {money(preview.lines.find((x) => x.id === l.id)?.amount ?? 0)}</div>
             )}
             {!l.catchAll && <CatPicker value={l.categoryIds} onChange={(v) => setLine(l.id, { categoryIds: v })} />}
           </div>

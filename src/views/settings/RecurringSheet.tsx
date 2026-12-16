@@ -78,7 +78,7 @@ export function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: (
           Active
           <input type="checkbox" checked={x.active} onChange={(e) => setX({ ...x, active: e.target.checked })} className="h-5 w-5" />
         </label>
-        <p className="text-[11px] text-faint">SpendWise adds it automatically on the day, when you open the app. You can edit or delete the entry it adds.</p>
+        <p className="text-xs text-faint">SpendWise adds it automatically on the day, when you open the app. You can edit or delete the entry it adds.</p>
         <div className="flex gap-2">
           {r && (
             <Press

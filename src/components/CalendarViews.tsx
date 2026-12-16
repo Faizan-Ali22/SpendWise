@@ -77,7 +77,7 @@ export function CalendarGrid({ month, onMonth, onDay }: { month: string; onMonth
     <Tile tilt={false} className="!p-2 sm:!p-3">
       <div className="grid grid-cols-7 gap-1 pb-1.5">
         {WD_SHORT.map((w, i) => (
-          <div key={w} className={`text-center text-[11px] font-semibold ${i === 0 ? 'text-rose-300/70' : i === 6 ? 'text-cyan-300/70' : 'text-muted'}`}>
+          <div key={w} className={`text-center text-xs font-semibold ${i === 0 ? 'text-rose-300/70' : i === 6 ? 'text-cyan-300/70' : 'text-muted'}`}>
             {w}
           </div>
         ))}
@@ -128,7 +128,7 @@ export function CalendarGrid({ month, onMonth, onDay }: { month: string; onMonth
           })}
         </motion.div>
       </motion.div>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-1 pt-2.5 text-[11px] text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-1 pt-2.5 text-xs text-muted">
         <span>
           <span className="text-emerald-300">●</span> in
         </span>

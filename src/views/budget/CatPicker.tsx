@@ -13,7 +13,7 @@ export function CatPicker({ value, onChange }: { value: string[]; onChange: (v: 
               key={c.id}
               type="button"
               onClick={() => onChange(on ? value.filter((x) => x !== c.id) : [...value, c.id])}
-              className={`rounded-full px-2.5 py-1 text-[11px] ${on ? 'bg-white text-black' : 'bg-white/6 text-white/60'} ${c.parentId ? 'italic' : ''}`}
+              className={`rounded-full px-2.5 py-1 text-xs ${on ? 'bg-white text-black' : 'bg-white/6 text-white/60'} ${c.parentId ? 'italic' : ''}`}
             >
               {c.icon} {c.name}
             </button>
