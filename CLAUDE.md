@@ -46,4 +46,19 @@ Follows Karpathy's LLM wiki pattern. This section is its schema.
 - `wiki/index.md`: catalog of every page by category, one line each. Read it first.
 - `wiki/log.md`: append-only, `## [YYYY-MM-DD] action | title`, newest at the bottom.
 - The code is the source of truth. When a page and the code disagree, trust the code and fix the page.
-- `wiki/` and `.claude/` are outside `src/`, so TypeScript and the deploy workflow never read them. `src/index.css` tells Tailwind to skip them (`@source not`), so wiki text never adds CSS to the site. Keep those lines when editing that file.
+- `wiki/`, `docs/` and `.claude/` are outside `src/`, so TypeScript and the deploy workflow never read them. `src/index.css` limits Tailwind to `src/` (`source("../src")`), so markdown elsewhere never adds CSS to the site. Keep that when editing the file.
+- Decisions: `docs/adr/` holds the decision records. A wiki decisions page summarizes and links the ADR instead of repeating it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on Faizan-Ali22/SpendWise, used through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the repo root and `docs/adr/`, created when first needed. See `docs/agents/domain.md`.

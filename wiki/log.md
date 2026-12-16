@@ -14,3 +14,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-16] update | Tailwind skips the wiki
 - `src/index.css` now has `@source not` lines for `wiki/`, `.claude/` and `CLAUDE.md`; built CSS is byte-identical to before the wiki.
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | Matt Pocock skills setup
+- Added `docs/agents/` (GitHub issue tracker, default triage labels, single-context domain docs) and the Agent skills section in `CLAUDE.md`.
+- Tailwind now scans only `src/` (`source("../src")` in `src/index.css`) instead of excluding folders one by one; built CSS still byte-identical.
+- Updated [architecture-overview](pages/architecture-overview.md).

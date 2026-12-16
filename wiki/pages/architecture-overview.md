@@ -39,7 +39,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 | `components/ui.tsx` | Shared UI: `Tile`, `Press`, `Segmented`, `Sheet` (pop-up), `Ring`, `Bar`, `Background`, scroll lock and guard. |
 | `components/*` | `TxEditor`, `TxRow`, `DaySheet`, `CalendarViews`, `MonthSwitch`, `SyncTile`, `charts`. |
 | `views/*` | One file per tab. |
-| `index.css` | Tailwind import (with `@source not` lines so `wiki/`, `.claude/` and `CLAUDE.md` aren't scanned for class names), theme tokens, glass styles, keyframes such as `.sheet-in` and `.page-in`. |
+| `index.css` | Tailwind import limited to `src/` with `source("../src")`, so markdown elsewhere is never scanned for class names, theme tokens, glass styles, keyframes such as `.sheet-in` and `.page-in`. |
 
 ## Data model
 
