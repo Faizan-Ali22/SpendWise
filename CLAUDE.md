@@ -1,0 +1,49 @@
+# SpendWise
+
+Client-only expense tracker: Vite, React 19, TypeScript, Tailwind CSS 4, Framer Motion. Data lives in the browser's localStorage, with optional encrypted sync. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`. Start with `wiki/index.md` for how it fits together.
+
+## Commands
+
+- `npm ci` then `npm run dev` for the dev server.
+- `npm run build` runs the type check (`tsc -b`) and the production build. It is the only automatic check: there are no tests or linter yet.
+
+## Rules
+
+- This repository is public. Never commit personal finance data, backups, balances or sync codes, in code, tests, fixtures or the wiki.
+- Do not add "Co-Authored-By: Claude" or any other Claude attribution to commits, pushes or pull requests.
+- A push to `main` deploys the live site, so work on a branch and open a pull request.
+
+## Workflow Routing
+
+- **Context & Memory (`wiki/`):** Read `wiki/index.md` before major refactors, new features, or recurring bug fixes. After fixing a non-trivial bug or changing architecture, update the relevant page in `wiki/pages/` and append to `wiki/log.md`.
+- **Deep Engineering & Hard Bugs (`pstack`):** Use `pstack` playbooks and verification loops for complex debugging, performance work, and multi-file features.
+- **Focused Coding Workflows (`mattpocock-skills`):** Use for TDD, specs, planning, and structured refactoring.
+- **Review, QA & Shipping (`gstack`):** Use for pre-merge code review, QA checks, and shipping branches.
+- **Guardrail:** Never alter application logic without stating the plan first when a change touches core systems.
+
+Core systems here: `src/lib/store.tsx`, `src/lib/sync.ts`, `src/lib/period.ts`, `src/lib/types.ts` and `src/lib/io.ts`.
+
+Entry points, so each job has one owner:
+
+| Job | Use |
+|---|---|
+| Hard bug, perf, multi-file feature | `/pstack:poteto-mode` |
+| TDD | `/mattpocock-skills:tdd` (not `/pstack:tdd`) |
+| Spec, tickets, planning | `/mattpocock-skills:to-spec`, `/mattpocock-skills:to-tickets`, `/mattpocock-skills:grill-with-docs` |
+| Structured refactor | `/mattpocock-skills:improve-codebase-architecture` |
+| Code review before merge | gstack `/review` (not `/mattpocock-skills:code-review`) |
+| QA and shipping a branch | gstack `/qa`, then `/gstack-ship` |
+| Wiki | `/wiki-ingest`, `/wiki-query`, `/wiki-lint` |
+
+pstack and mattpocock-skills both ship `tdd` and `teach`. Claude Code keeps them apart by plugin prefix, so nothing is installed twice; use the mattpocock version for TDD as above.
+
+## Wiki
+
+Follows Karpathy's LLM wiki pattern. This section is its schema.
+
+- `wiki/raw/`: immutable source docs (specs, external docs, bug reports, notes). Add files, never edit them.
+- `wiki/pages/`: LLM-maintained, cross-linked pages with frontmatter (`title`, `category`, `summary`, `sources`, `related`, `updated`). Categories: architecture, systems, key-files, known-bugs, decisions.
+- `wiki/index.md`: catalog of every page by category, one line each. Read it first.
+- `wiki/log.md`: append-only, `## [YYYY-MM-DD] action | title`, newest at the bottom.
+- The code is the source of truth. When a page and the code disagree, trust the code and fix the page.
+- `wiki/` and `.claude/` are outside `src/`, so TypeScript and the deploy workflow never read them.
