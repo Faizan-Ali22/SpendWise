@@ -5,7 +5,9 @@ Client-only expense tracker: Vite, React 19, TypeScript, Tailwind CSS 4, Framer 
 ## Commands
 
 - `npm ci` then `npm run dev` for the dev server.
-- `npm run build` runs the type check (`tsc -b`) and the production build. It is the only automatic check: there are no tests or linter yet.
+- `npm test` runs the Vitest tests once (`npm run test:watch` keeps them running). Tests live next to the code as `*.test.ts`; shared made-up fixtures are in `src/test/`.
+- `npm run build` runs the type check (`tsc -b`) and the production build.
+- `.github/workflows/check.yml` runs the tests and the build on every pull request; the deploy workflow runs the tests too before it publishes.
 
 ## Rules
 
