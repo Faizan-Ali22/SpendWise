@@ -62,7 +62,26 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   }, [open, initial, initialDate])
 
   const kind = type === 'income' ? 'income' : 'expense'
-  const parents = cats.filter((c) => c.kind === kind && !c.parentId)
+  // How often each category was used, and the sub-category picked last under each parent
+  const usage = useMemo(() => {
+    const count = new Map<string, number>()
+    const lastKid = new Map<string, string>()
+    const recent = [...data.transactions].filter((x) => x.categoryId).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+    for (const x of recent) {
+      const c = idx.get(x.categoryId!)
+      if (!c) continue
+      const top = c.parentId ?? c.id
+      count.set(top, (count.get(top) ?? 0) + 1)
+      if (c.parentId) lastKid.set(c.parentId, c.id)
+    }
+    return { count, lastKid }
+  }, [data.transactions, idx])
+  // most used first; categories you haven't used keep their usual order
+  const parents = cats
+    .filter((c) => c.kind === kind && !c.parentId)
+    .map((c, i) => ({ c, i, n: usage.count.get(c.id) ?? 0 }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map((x) => x.c)
   const kids = parent ? cats.filter((c) => c.parentId === parent) : []
 
   const memory = useMemo(() => noteMemory(data.transactions), [data.transactions])
@@ -218,7 +237,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       {/* categories */}
       {type !== 'transfer' && !isAdj && (
         <div className="ed-gap">
-          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="grid grid-cols-4 gap-2">
             {parents.map((c) => {
               const on = parent === c.id
               return (
@@ -227,13 +246,18 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
                   onClick={() => {
                     setParent(c.id)
                     const children = cats.filter((k) => k.parentId === c.id)
-                    setCat(children.length ? (children.some((k) => k.id === cat) ? cat : undefined) : c.id)
+                    // keep the current pick if it belongs here, else take the one you used last under this parent
+                    const last = usage.lastKid.get(c.id)
+                    setCat(children.length ? (children.some((k) => k.id === cat) ? cat : children.some((k) => k.id === last) ? last : undefined) : c.id)
                   }}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 text-sm ${on ? 'liquid text-white' : 'bg-white/5 text-white/70'}`}
+                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs ${on ? 'liquid text-white' : 'bg-white/5 text-white/70'}`}
                   style={on ? { boxShadow: `0 0 0 1px ${c.color}, 0 8px 24px -10px ${c.color}` } : undefined}
+                  aria-label={c.name}
+                  aria-pressed={on}
+                  title={c.name}
                 >
-                  <span>{c.icon}</span>
-                  <span className="whitespace-nowrap">{c.name}</span>
+                  <span className="text-base leading-none">{c.icon}</span>
+                  <span className="w-full truncate text-center">{c.name.split(' ')[0]}</span>
                 </Press>
               )
             })}
