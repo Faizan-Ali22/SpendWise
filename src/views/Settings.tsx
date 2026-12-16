@@ -6,7 +6,7 @@ import { WEEKDAYS, fmtDay, nowTime, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
 import { download, toCSV, validate } from '../lib/io'
 import { upcoming } from '../lib/recurring'
-import type { Account, Category, Recurring } from '../lib/types'
+import type { Account, AppData, Category, Recurring } from '../lib/types'
 import { Press, Segmented, Sheet, Tile } from '../components/ui'
 import { SyncTile } from '../components/SyncTile'
 
@@ -267,25 +267,27 @@ function CategorySheet({ onClose }: { onClose: () => void }) {
 }
 
 export function Settings() {
-  const { data, replaceAll, eraseDevice, sync, toast } = useStore()
+  const { data, replaceAll, mergeImport, eraseDevice, sync, toast } = useStore()
   const bal = balances(data)
   const [acc, setAcc] = useState<Account | null | undefined>(undefined)
   const [rec, setRec] = useState<Recurring | null | undefined>(undefined)
   const [cats, setCats] = useState(false)
   const [paste, setPaste] = useState(false)
   const [text, setText] = useState('')
+  /** a backup file waiting for you to choose: add what's missing, or replace everything */
+  const [pending, setPending] = useState<AppData | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const catName = (id: string) => data.categories.find((c) => c.id === id)
 
   const doImport = (raw: string) => {
     try {
       const d = validate(JSON.parse(raw))
-      const n = data.transactions.length
-      if (n > 0 && !confirm(`Replace your ${n} current entries with the ${d.transactions.length} in this file?`)) return
-      replaceAll(d)
-      toast(`Imported ${d.transactions.length} entries`)
       setPaste(false)
       setText('')
+      // with sync on, an import reaches every device, so always ask how
+      if (data.transactions.length > 0 || sync.code) return setPending(d)
+      replaceAll(d)
+      toast(`Imported ${d.transactions.length} entries`)
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not read that file')
     }
@@ -412,6 +414,42 @@ export function Settings() {
       {acc !== undefined && <AccountSheet acc={acc} onClose={() => setAcc(undefined)} />}
       {rec !== undefined && <RecurringSheet r={rec} onClose={() => setRec(undefined)} />}
       {cats && <CategorySheet onClose={() => setCats(false)} />}
+      <Sheet open={!!pending} onClose={() => setPending(null)} title="Import backup">
+        {pending && (
+          <div className="space-y-3">
+            <p className="text-sm text-muted">
+              This file has {pending.transactions.length} entries. You have {data.transactions.length} here.
+            </p>
+            <Press
+              onClick={() => {
+                const added = mergeImport(pending)
+                setPending(null)
+                toast(added ? `Added ${added} ${added === 1 ? 'entry' : 'entries'} from the file` : 'Nothing new in that file')
+              }}
+              className="w-full rounded-2xl bg-white px-4 py-3 text-left text-black"
+            >
+              <span className="block font-bold">Add missing entries</span>
+              <span className="block text-xs text-black/60">Adds what the file has that isn't here. Nothing here is changed or removed{sync.code ? ', on any device' : ''}.</span>
+            </Press>
+            <Press
+              onClick={() => {
+                if (sync.code && !confirm('Replace everything on all your synced devices with this file?')) return
+                replaceAll(pending)
+                setPending(null)
+                toast(`Imported ${pending.transactions.length} entries`)
+              }}
+              className="w-full rounded-2xl bg-rose-500/10 px-4 py-3 text-left text-rose-200"
+            >
+              <span className="block font-bold">Replace everything</span>
+              <span className="block text-xs text-rose-200/70">
+                {sync.code
+                  ? 'Sync is on, so your other devices change too: entries added or edited since this backup are deleted or undone on all of them.'
+                  : 'Everything on this device becomes the file. Entries added or edited since this backup are removed or undone.'}
+              </span>
+            </Press>
+          </div>
+        )}
+      </Sheet>
       <Sheet open={paste} onClose={() => setPaste(false)} title="Paste backup">
         <textarea className="field h-48 font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the contents of a SpendWise .json file" />
         <Press onClick={() => doImport(text)} className="mt-3 h-12 w-full rounded-2xl bg-white font-bold text-black">
