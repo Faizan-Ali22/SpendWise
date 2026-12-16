@@ -8,6 +8,10 @@ import { compact, money } from '../lib/format'
 import { scheduledIn } from '../lib/recurring'
 import type { Transaction } from '../lib/types'
 import type { Range } from './DaySheet'
+
+/** "Wednesday 3 December" for screen readers, instead of reading out 2026-12-03 */
+const spokenDay = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 import { Tile } from './ui'
 
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -99,12 +103,13 @@ export function CalendarGrid({ month, onMonth, onDay }: { month: string; onMonth
             const heat = inMonth && a && a.expense > 0 && maxSpend > 0 ? 0.06 + 0.26 * (a.expense / maxSpend) : 0
             const dots = a?.colors ?? []
             const shown = dots.length > 3 ? dots.slice(0, 2) : dots
-            const label = `${d}${a ? `, in ${money(a.income)}, out ${money(a.expense)}` : ''}`
+            const label = `${spokenDay(d)}${isToday ? ', today' : ''}${a ? `, in ${money(a.income)}, out ${money(a.expense)}` : ', nothing logged'}`
             return (
               <motion.button
                 key={d}
                 type="button"
                 aria-label={label}
+                aria-current={isToday ? 'date' : undefined}
                 whileTap={{ scale: 0.92 }}
                 onClick={() => !dragged.current && onDay(d)}
                 className={`cal-cell relative flex min-w-0 flex-col rounded-xl p-1 text-left transition-colors sm:p-1.5 ${inMonth ? 'bg-white/[.035] hover:bg-white/[.08]' : 'opacity-35'} ${isToday ? 'ring-[1.5px] ring-cyan-300/80' : ''}`}

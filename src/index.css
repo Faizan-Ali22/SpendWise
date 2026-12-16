@@ -181,3 +181,10 @@ select.field option { background: #0d1b29; }
 .cal-cell { min-height: clamp(54px, 15vw, 88px); }
 .cal-num { font-size: clamp(10.5px, 2.9vw, 13px); min-width: 1.6em; height: 1.6em; line-height: 1; }
 .cal-fig { display: block; text-align: right; font-size: clamp(9px, 2.55vw, 12.5px); line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
+
+/* keyboard focus: a clear ring on whatever Tab lands on (mouse and touch clicks don't show it) */
+:focus-visible {
+  outline: 2px solid rgb(103 232 249);
+  outline-offset: 2px;
+}
+.field:focus-visible { outline: none; }
