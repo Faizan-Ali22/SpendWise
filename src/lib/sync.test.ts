@@ -110,3 +110,33 @@ describe('repeating bills across two devices', () => {
     expect(one).toEqual(two)
   })
 })
+
+describe('a device that was away longer than deletion marks are kept', () => {
+  const day = 864e5
+  const now = at('2026-06-01')
+  const lastSync = now - 120 * day
+  const old = now - 200 * day
+  // the synced copy: "gone" was deleted 110 days ago and its mark has since been forgotten
+  const remote = env(data({ transactions: [tx({ id: 'kept' })] }), { stamps: { 'transactions:kept': old }, dead: {} })
+
+  it("drops what was deleted elsewhere instead of sending it back", () => {
+    const local = env(data({ transactions: [tx({ id: 'kept' }), tx({ id: 'gone' })] }), { stamps: { 'transactions:kept': old, 'transactions:gone': old }, dead: {} })
+    expect(merge(local, remote, now, lastSync).data.transactions.map((t) => t.id)).toEqual(['kept'])
+  })
+
+  it('keeps what it added or edited while away', () => {
+    const local = env(data({ transactions: [tx({ id: 'kept' }), tx({ id: 'mine' })] }), { stamps: { 'transactions:kept': old, 'transactions:mine': now - 5 * day }, dead: {} })
+    expect(merge(local, remote, now, lastSync).data.transactions.map((t) => t.id)).toEqual(['kept', 'mine'])
+  })
+
+  it('keeps a recent item the copy is missing (another device may have just overwritten it)', () => {
+    const recent = now - 2 * day
+    const local = env(data({ transactions: [tx({ id: 'kept' }), tx({ id: 'new' })] }), { stamps: { 'transactions:kept': old, 'transactions:new': recent }, dead: {} })
+    expect(merge(local, remote, now, recent + 1000).data.transactions.map((t) => t.id)).toEqual(['kept', 'new'])
+  })
+
+  it('does nothing on the first sync', () => {
+    const local = env(data({ transactions: [tx({ id: 'kept' }), tx({ id: 'gone' })] }), { stamps: { 'transactions:gone': old }, dead: {} })
+    expect(merge(local, remote, now).data.transactions).toHaveLength(2)
+  })
+})
