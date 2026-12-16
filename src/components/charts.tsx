@@ -57,12 +57,19 @@ export function Donut({ data, size = 210, onPick, picked }: { data: Slice[]; siz
 }
 
 export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: { date: string; value: number }[]; height?: number; budgetPerDay?: number; todayIso: string }) {
-  const max = Math.max(1, budgetPerDay ?? 0, ...data.map((d) => d.value))
+  const highest = Math.max(1, budgetPerDay ?? 0, ...data.map((d) => d.value))
+  // One big day (rent, a family transfer) would flatten every other bar, so the scale stops at
+  // 2.5 times the daily limit (or the typical day) and taller days are cut off at the top.
+  const spent = data.map((d) => d.value).filter((v) => v > 0).sort((a, b) => a - b)
+  const typical = spent.length ? spent[Math.floor(spent.length / 2)] : 0
+  const cap = Math.max(budgetPerDay ?? 0, typical) * 2.5
+  const max = cap > 0 && highest > cap ? cap : highest
+  const clipped = data.some((d) => d.value > max)
   const [sel, setSel] = useState<number | null>(null)
   const s = sel !== null ? data[sel] : null
   return (
     <div>
-      <div className="mb-2 h-5 text-xs text-muted">{s ? `${Number(s.date.slice(8))}: ${money(s.value)}` : 'Tap a bar'}</div>
+      <div className="mb-2 h-5 text-xs text-muted">{s ? `${dayName(s.date)}: ${money(s.value)}` : 'Tap a bar'}</div>
       <div className="relative flex items-end gap-[3px]" style={{ height }}>
         {budgetPerDay ? (
           <div className="absolute inset-x-0 border-t border-dashed border-amber-300/50" style={{ bottom: (budgetPerDay / max) * height }}>
@@ -79,7 +86,7 @@ export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: 
               onClick={() => setSel(sel === i ? null : i)}
               className="relative flex-1 rounded-t-md rounded-b-sm"
               initial={{ height: 0 }}
-              animate={{ height: Math.max(3, (d.value / max) * height) }}
+              animate={{ height: Math.max(3, Math.min(1, d.value / max) * height) }}
               whileTap={{ scaleX: 1.4 }}
               transition={{ type: 'spring', stiffness: 220, damping: 20, delay: i * 0.012 }}
               style={{
@@ -93,11 +100,19 @@ export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: 
                 opacity: sel === null || sel === i ? 1 : 0.4,
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.4)',
               }}
-              aria-label={`${d.date}: ${money(d.value)}`}
-            />
+              aria-label={`${dayName(d.date)}: ${money(d.value)}`}
+            >
+              {d.value > max && <span className="absolute inset-x-0 top-0 h-1 rounded-t-md bg-white/80" aria-hidden="true" />}
+            </motion.button>
           )
         })}
       </div>
+      {clipped && <p className="mt-2 text-xs text-faint">Bars with a white top go past the chart. Tap one to see the amount.</p>}
     </div>
   )
+}
+
+/** "3 December" for labels people read or hear */
+function dayName(iso: string) {
+  return new Date(iso + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
 }
