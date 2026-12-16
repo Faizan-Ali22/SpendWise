@@ -33,3 +33,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Service worker built from `sw/sw.js` by a Vite plugin; PNG icons in `public/icons/`.
 - Persistent storage request and backup reminder (`lib/device.ts`).
 - Updated [architecture-overview](pages/architecture-overview.md).
+
+## [2026-12-16] update | Sync storage interface and long-offline deletions
+- `lib/sync-store.ts`: `SyncStore` interface, `textdb` in use, `memoryStore` for tests.
+- `merge()` takes `lastSync` and drops items deleted elsewhere while a device was away for 90+ days.
+- Updated [architecture-overview](pages/architecture-overview.md).

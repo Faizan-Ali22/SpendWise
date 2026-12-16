@@ -1,5 +1,7 @@
 import type { AppData, Recurring } from './types'
 import { validate } from './io'
+import { syncStore, type SyncStore } from './sync-store'
+import { toISO } from './dates'
 
 /**
  * Sync between devices with one code.
@@ -11,7 +13,6 @@ import { validate } from './io'
  */
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ' // Crockford base32
-const STORE = 'https://textdb.dev/api/data/'
 const META_KEY = 'spendwise:sync'
 
 export type Stamps = Record<string, number>
@@ -126,22 +127,15 @@ async function open(text: string, key: CryptoKey): Promise<Envelope> {
 
 /* ---------- remote ---------- */
 
-export async function pull(code: string): Promise<Envelope | null> {
+export async function pull(code: string, store: SyncStore = syncStore): Promise<Envelope | null> {
   const { id, key } = await deriveKeys(code)
-  const res = await fetch(STORE + id, { cache: 'no-store' })
-  if (res.status === 404) return null
-  if (!res.ok) throw new Error(`Sync server answered ${res.status}`)
-  const text = (await res.text()).trim()
-  if (!text) return null
-  return open(text, key)
+  const text = await store.read(id)
+  return text ? open(text, key) : null
 }
 
-export async function push(code: string, env: Envelope): Promise<void> {
+export async function push(code: string, env: Envelope, store: SyncStore = syncStore): Promise<void> {
   const { id, key } = await deriveKeys(code)
-  const body = await seal(env, key)
-  // text/plain keeps this a "simple" request (no CORS preflight)
-  const res = await fetch(STORE + id, { method: 'POST', headers: { 'content-type': 'text/plain' }, body })
-  if (!res.ok) throw new Error(`Sync server answered ${res.status}`)
+  await store.write(id, await seal(env, key))
 }
 
 /* ---------- change tracking & merge ---------- */
@@ -197,10 +191,28 @@ const maxMerge = (a: Stamps, b: Stamps) => {
 /** when both copies have the same stamp but differ, both devices must pick the same one, or they would swap copies forever */
 const tieBreak = <T>(l: T, r: T): T => (JSON.stringify(r) > JSON.stringify(l) ? r : l)
 
-/** combine two copies item by item; the newer edit of each item wins, deletions included */
-export function merge(local: Envelope, remote: Envelope, now = Date.now()): Envelope {
+/** deletion marks are kept this long, so the synced copy doesn't grow forever */
+export const KEEP_DEAD_DAYS = 90
+
+/**
+ * Combine two copies item by item; the newer edit of each item wins, deletions included.
+ *
+ * `lastSync` is when this device last synced. An item this device already had then, that the
+ * synced copy no longer has, with no deletion mark, and untouched for longer than deletion marks
+ * are kept, was deleted on another device while this one was away: it is dropped instead of
+ * being sent back.
+ */
+export function merge(local: Envelope, remote: Envelope, now = Date.now(), lastSync?: number): Envelope {
   const stamps = maxMerge(local.stamps, remote.stamps)
   const dead = maxMerge(local.dead, remote.dead)
+  const cutoff = now - KEEP_DEAD_DAYS * 864e5
+  const lastDay = lastSync === undefined ? '' : toISO(new Date(lastSync))
+  const deletedWhileAway = (c: Coll, id: string, lt: number) => {
+    if (lastSync === undefined || lt > lastSync || lt >= cutoff) return false
+    // an entry posted automatically on the day of the last sync may not have reached the copy yet
+    const auto = c === 'transactions' && /^r-.+-(\d{4}-\d{2}-\d{2})$/.exec(id)
+    return !(auto && auto[1] >= lastDay)
+  }
   const data = { ...local.data } as AppData
   for (const c of COLLECTIONS) {
     const L = local.data[c] as { id: string }[]
@@ -218,6 +230,7 @@ export function merge(local: Envelope, remote: Envelope, now = Date.now()): Enve
       let item = !l ? r : !r ? l : rt > lt ? r : lt > rt ? l : tieBreak(l, r)
       const t = Math.max(l ? lt : -1, r ? rt : -1)
       if (dead[k] !== undefined && dead[k] >= t) return null
+      if (l && !r && dead[k] === undefined && deletedWhileAway(c, id, lt)) return null
       if (c === 'recurring' && l && r && item) item = withLatestPost(item as Recurring, l as Recurring, r as Recurring)
       return item ?? null
     }
@@ -235,8 +248,7 @@ export function merge(local: Envelope, remote: Envelope, now = Date.now()): Enve
     const value = rt > lt ? remote.data[s] : lt > rt ? local.data[s] : tieBreak(local.data[s], remote.data[s])
     ;(data as unknown as Record<string, unknown>)[s] = value
   }
-  // forget deletion marks older than 90 days so the copy does not grow forever
-  const cutoff = now - 90 * 864e5
+  // forget old deletion marks so the copy does not grow forever
   for (const [k, v] of Object.entries(dead)) if (v < cutoff) delete dead[k]
   return { data, stamps, dead }
 }

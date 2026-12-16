@@ -115,7 +115,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const snapshot = dataRef.current
           const remote = await pull(code)
           const local: Envelope = { data: snapshot, stamps: meta.current.stamps, dead: meta.current.dead }
-          const merged = remote ? merge(local, remote) : local
+          const merged = remote ? merge(local, remote, Date.now(), meta.current.lastSync) : local
           if (dataRef.current !== snapshot) continue // you edited while we were fetching; go again with the edit
           const changedLocal = !sameData(merged.data, snapshot)
           const changedRemote = !remote || !sameData(merged.data, remote.data) || JSON.stringify([merged.stamps, merged.dead]) !== JSON.stringify([remote.stamps, remote.dead])
