@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
-import { BarChart3, Home as HomeIcon, ListOrdered, Plus, Settings2, Target } from 'lucide-react'
+import { BarChart3, Home as HomeIcon, ListOrdered, Plus, Settings2, Sprout, Target } from 'lucide-react'
 import { StoreProvider, useToastList } from './lib/store'
 import { UICtx, type Tab } from './lib/ui-context'
 import { monthKey, today } from './lib/dates'
@@ -13,14 +13,18 @@ import { Stats } from './views/Stats'
 import { Budget } from './views/Budget'
 import { Settings } from './views/Settings'
 
-const TABS: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
+// Invest is mostly reading, so it loads in its own file the first time you open it (the service worker keeps it for offline use)
+const Invest = lazy(() => import('./views/Invest'))
+
+// The dock holds five tabs around the + button; Settings is the gear at the top (decision 0007)
+const TABS: { id: Exclude<Tab, 'settings'>; label: string; icon: typeof HomeIcon }[] = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'activity', label: 'Activity', icon: ListOrdered },
   { id: 'stats', label: 'Stats', icon: BarChart3 },
   { id: 'budget', label: 'Budget', icon: Target },
-  { id: 'settings', label: 'Settings', icon: Settings2 },
+  { id: 'invest', label: 'Invest', icon: Sprout },
 ]
-const TITLES: Record<Tab, string> = { home: 'SpendWise', activity: 'Activity', stats: 'Stats', budget: 'Budget', settings: 'Settings' }
+const TITLES: Record<Tab, string> = { home: 'SpendWise', activity: 'Activity', stats: 'Stats', budget: 'Budget', invest: 'Invest', settings: 'Settings' }
 
 function Toasts() {
   const { toasts, dismiss } = useToastList()
@@ -75,7 +79,7 @@ function Shell() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
   const ui = useMemo(() => ({ openEditor, go, focusMonth, setFocusMonth }), [openEditor, go, focusMonth])
-  const View = { home: Home, activity: Activity, stats: Stats, budget: Budget, settings: Settings }[tab]
+  const View = { home: Home, activity: Activity, stats: Stats, budget: Budget, invest: Invest, settings: Settings }[tab]
 
   return (
     <UICtx.Provider value={ui}>
@@ -90,13 +94,25 @@ function Shell() {
               TITLES[tab]
             )}
           </motion.h1>
-          <Press onClick={() => openEditor()} className="hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-black md:flex" style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7)' }}>
-            <Plus size={16} /> Add entry
-          </Press>
+          <div className="flex items-center gap-2">
+            <Press onClick={() => openEditor()} className="hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-black md:flex" style={{ background: 'linear-gradient(135deg,#7dd3fc,#67e8f9)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7)' }}>
+              <Plus size={16} /> Add entry
+            </Press>
+            <Press
+              onClick={() => go('settings')}
+              aria-label="Settings"
+              aria-current={tab === 'settings' ? 'page' : undefined}
+              className={`liquid grid h-11 w-11 place-items-center rounded-full ${tab === 'settings' ? 'text-white ring-1 ring-cyan-300/60' : 'text-white/70'}`}
+            >
+              <Settings2 size={20} />
+            </Press>
+          </div>
         </header>
         <main key={tab} className="page-in">
           <EntranceCtx.Provider value={firstVisit}>
-            <View />
+            <Suspense fallback={<div className="py-16 text-center text-sm text-muted">Loading</div>}>
+              <View />
+            </Suspense>
           </EntranceCtx.Provider>
         </main>
       </div>

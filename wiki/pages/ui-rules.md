@@ -25,6 +25,7 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 
 - **Taps:** anything tappable is at least 44 by 44 px (`min-h-11`, or `h-11 w-11` for an icon button).
 - **Text:** at least 12 px (`text-xs`). The tab labels in the dock are the one exception, at 11 px.
+- **Dock:** five tabs and the add button (Home, Activity, add, Stats, Budget, Invest). Settings is the 44 px gear at the top right, so the dock fits a 320 px screen ([decision 0007](../../docs/adr/0007-invest-tab-and-settings-gear.md)).
 - `--faint` text in `src/index.css` is 0.58 white, not lower, so it stays readable on the glass. `.tile-label` is 12 px.
 
 ## Messages

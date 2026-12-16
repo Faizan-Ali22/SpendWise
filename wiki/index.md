@@ -13,6 +13,7 @@ Categories: Architecture, Systems, Key files, Known bugs, Decisions.
 
 - [Sync](pages/sync.md): sync code, encryption, stamps and deletion marks, merge rules, where the code is.
 - [Budgets](pages/budgets.md): period budgets, lines, balance-following totals, daily allowance, monthly A/B plan.
+- [Invest](pages/invest.md): the Invest tab's guide content, the calculator that reads entries on the device, and how to refresh the dated figures.
 - [Repeating entries](pages/repeating-entries.md): weekly and monthly schedules, month-end days, how each device adds them safely.
 
 ## Key files
@@ -25,4 +26,4 @@ _None yet._
 
 ## Decisions
 
-- [Decisions](pages/decisions.md): one line per decision record in `docs/adr/` (no server, code-based sync, textdb.dev, dark theme, repeating entries, UI rules).
+- [Decisions](pages/decisions.md): one line per decision record in `docs/adr/` (no server, code-based sync, textdb.dev, dark theme, repeating entries, UI rules, Invest tab and Settings gear).

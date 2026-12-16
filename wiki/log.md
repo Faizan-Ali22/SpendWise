@@ -65,3 +65,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-16] update | Home shows balance after emergency
 - [ui-rules](pages/ui-rules.md): Home's big number is now everything owned minus the minimum emergency, with the total including it underneath; the account list is always open. The daily amount now lives on the Budget tab only.
+
+## [2026-12-16] ingest | Invest tab
+- New page [Invest](pages/invest.md) and decision record 0007 (`docs/adr/0007-invest-tab-and-settings-gear.md`): Invest takes a dock tab, Settings moves to a gear at the top right.
+- Updated [Architecture overview](pages/architecture-overview.md), [UI rules](pages/ui-rules.md), [Decisions](pages/decisions.md) and the index.
