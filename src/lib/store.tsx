@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Account, AppData, Category, MonthlyPlan, PeriodBudget, Recurring, Transaction } from './types'
 import { emptyData } from './defaults'
-import { dueDates } from './recurring'
-import { today } from './dates'
 import { uid } from './format'
-import { validate } from './io'
-import { loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type SyncMeta } from './sync'
+import { mergeBackup, validate } from './io'
+import { postRecurring } from './posting'
+import { loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type Stamps, type SyncMeta } from './sync'
 
 const KEY = 'spendwise:v1'
 
@@ -17,33 +16,6 @@ function load(): AppData {
     /* corrupted storage falls back to empty */
   }
   return emptyData()
-}
-
-/** post any recurring entries that have come due */
-function postRecurring(d: AppData): { data: AppData; posted: Transaction[] } {
-  const t = today()
-  const posted: Transaction[] = []
-  const recurring = d.recurring.map((r) => {
-    const have = new Set(d.transactions.map((x) => x.id))
-    const dates = dueDates(r, t).filter((date) => !have.has(`r-${r.id}-${date}`))
-    if (!dates.length) return r
-    for (const date of dates)
-      posted.push({
-        // same id on every device, so two synced devices never post the same bill twice
-        id: `r-${r.id}-${date}`,
-        type: r.type,
-        date,
-        amount: r.amount,
-        categoryId: r.categoryId,
-        accountId: r.accountId,
-        note: r.note,
-        recurringId: r.id,
-        createdAt: Date.now(),
-      })
-    return { ...r, lastPosted: dates[dates.length - 1] }
-  })
-  if (!posted.length) return { data: d, posted }
-  return { data: { ...d, recurring, transactions: [...d.transactions, ...posted] }, posted }
 }
 
 interface Toast {
@@ -68,7 +40,10 @@ interface Store {
   eraseDevice: () => void
   saveTx: (t: Transaction) => void
   deleteTx: (id: string) => void
+  /** make this file the data everywhere (other synced devices too) */
   replaceAll: (d: AppData) => void
+  /** add what the file has and this device doesn't; returns how many entries were added */
+  mergeImport: (d: AppData) => number
   saveAccount: (a: Account) => void
   saveCategory: (c: Category) => void
   deleteCategory: (id: string) => void
@@ -95,72 +70,80 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
   const dismiss = useCallback((id: string) => setToasts((ts) => ts.filter((x) => x.id !== id)), [])
 
-  // recurring check on open and whenever the tab regains focus (new day)
-  useEffect(() => {
-    const run = () =>
-      setData((d) => {
-        const { data: nd, posted } = postRecurring(d)
-        if (posted.length) setTimeout(() => toast(`Added ${posted.length} repeating ${posted.length > 1 ? 'entries' : 'entry'}: ${[...new Set(posted.map((p) => p.note))].join(', ')}`), 400)
-        return nd
-      })
-    run()
-    const onVis = () => document.visibilityState === 'visible' && run()
-    document.addEventListener('visibilitychange', onVis)
-    return () => document.removeEventListener('visibilitychange', onVis)
-  }, [toast])
-
   /* ---------- sync ---------- */
   const meta = useRef<SyncMeta>(loadMeta())
   const prev = useRef<AppData>(data)
   const dataRef = useRef<AppData>(data)
   dataRef.current = data
-  const fromRemote = useRef(false)
+  /** data that just came from the sync copy: it is not your edit, so it gets no new stamps */
+  const fromRemote = useRef<AppData | null>(null)
   const busy = useRef(false)
   const again = useRef(false)
   const pushTimer = useRef<number | undefined>(undefined)
+  const inflight = useRef<Promise<boolean>>(Promise.resolve(true))
+  /** low sync stamps for entries SpendWise posted by itself, used by the next save */
+  const quiet = useRef<Stamps>({})
+
+  /** add repeating entries that have come due, keeping their sync stamps low */
+  const withPosts = useCallback(
+    (d: AppData) => {
+      const { data: nd, posted, stamps } = postRecurring(d, meta.current.dead)
+      if (posted.length) {
+        Object.assign(quiet.current, stamps)
+        setTimeout(() => toast(`Added ${posted.length} repeating ${posted.length > 1 ? 'entries' : 'entry'}: ${[...new Set(posted.map((p) => p.note))].join(', ')}`), 400)
+      }
+      return nd
+    },
+    [toast],
+  )
+  const postDue = useCallback(() => setData((d) => withPosts(d)), [withPosts])
   const [sync, setSync] = useState<SyncState>(() => ({ code: meta.current.code, status: meta.current.code ? 'ok' : 'off', lastSync: meta.current.lastSync }))
 
-  const runSync = useCallback(async (): Promise<boolean> => {
-    const code = meta.current.code
-    if (!code) return false
+  const runSync = useCallback((): Promise<boolean> => {
     if (busy.current) {
       again.current = true
-      return true
+      return inflight.current
     }
-    busy.current = true
-    setSync((s) => ({ ...s, status: 'syncing', error: undefined }))
-    try {
-      for (let round = 0; round < 3; round++) {
-        const snapshot = dataRef.current
-        const remote = await pull(code)
-        const local: Envelope = { data: snapshot, stamps: meta.current.stamps, dead: meta.current.dead }
-        const merged = remote ? merge(local, remote) : local
-        if (dataRef.current !== snapshot) continue // you edited while we were fetching; go again with the edit
-        const changedLocal = !sameData(merged.data, snapshot)
-        const changedRemote = !remote || !sameData(merged.data, remote.data) || JSON.stringify([merged.stamps, merged.dead]) !== JSON.stringify([remote.stamps, remote.dead])
-        if (changedRemote) await push(code, merged)
-        if (dataRef.current !== snapshot) continue
-        meta.current = { ...meta.current, stamps: merged.stamps, dead: merged.dead, lastSync: Date.now() }
-        saveMeta(meta.current)
-        if (changedLocal) {
-          fromRemote.current = true
-          setData(merged.data)
+    const once = async (): Promise<boolean> => {
+      const code = meta.current.code
+      if (!code) return false
+      busy.current = true
+      setSync((s) => ({ ...s, status: 'syncing', error: undefined }))
+      try {
+        for (let round = 0; round < 3; round++) {
+          const snapshot = dataRef.current
+          const remote = await pull(code)
+          const local: Envelope = { data: snapshot, stamps: meta.current.stamps, dead: meta.current.dead }
+          const merged = remote ? merge(local, remote) : local
+          if (dataRef.current !== snapshot) continue // you edited while we were fetching; go again with the edit
+          const changedLocal = !sameData(merged.data, snapshot)
+          const changedRemote = !remote || !sameData(merged.data, remote.data) || JSON.stringify([merged.stamps, merged.dead]) !== JSON.stringify([remote.stamps, remote.dead])
+          if (changedRemote) await push(code, merged)
+          if (dataRef.current !== snapshot) continue
+          meta.current = { ...meta.current, stamps: merged.stamps, dead: merged.dead, lastSync: Date.now() }
+          saveMeta(meta.current)
+          if (changedLocal) {
+            fromRemote.current = merged.data
+            setData(merged.data)
+          }
+          break
         }
-        break
-      }
-      setSync({ code, status: 'ok', lastSync: meta.current.lastSync })
-      return true
-    } catch (e) {
-      const msg = e instanceof TypeError ? "Couldn't reach the sync server. Your entries are safe on this device." : (e as Error).message
-      setSync((s) => ({ ...s, status: 'error', error: msg }))
-      return false
-    } finally {
-      busy.current = false
-      if (again.current) {
-        again.current = false
-        setTimeout(() => void runSync(), 300)
+        setSync({ code, status: 'ok', lastSync: meta.current.lastSync })
+        return true
+      } catch (e) {
+        const msg = e instanceof TypeError ? "Couldn't reach the sync server. Your entries are safe on this device." : (e as Error).message
+        setSync((s) => ({ ...s, status: 'error', error: msg }))
+        return false
+      } finally {
+        busy.current = false
+        if (again.current) {
+          again.current = false
+          setTimeout(() => void runSync(), 300)
+        }
       }
     }
+    inflight.current = once()
+    return inflight.current
   }, [])
 
   // save locally, note what changed, and send changes to other devices
@@ -171,10 +154,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast('Could not save on this device (storage full?)')
     }
     if (prev.current === data) return
-    if (fromRemote.current) {
-      fromRemote.current = false
-    } else {
-      meta.current = stampChanges(prev.current, data, meta.current)
+    // anything that changed on top of data from the sync copy (or since the last save) is an edit
+    const from = fromRemote.current ?? prev.current
+    fromRemote.current = null
+    if (from !== data) {
+      meta.current = stampChanges(from, data, meta.current, Date.now(), quiet.current)
+      quiet.current = {}
       saveMeta(meta.current)
       if (meta.current.code) {
         window.clearTimeout(pushTimer.current)
@@ -184,19 +169,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     prev.current = data
   }, [data, toast, runSync])
 
-  // pick up changes from other devices: on open, when you come back to the app, and every 45s while open
+  // On open and whenever you come back to the app: pick up changes from other devices first,
+  // then post repeating entries that came due. Posting before the first pull would post a bill
+  // with an amount another device already changed, or bring back one it deleted.
+  // Also syncs when the connection returns and every 45s while open.
   useEffect(() => {
-    void runSync()
-    const onVis = () => document.visibilityState === 'visible' && void runSync()
+    const refresh = () => {
+      if (meta.current.code) void runSync().finally(postDue)
+      else postDue()
+    }
+    refresh()
+    const onVis = () => document.visibilityState === 'visible' && refresh()
+    const onOnline = () => void runSync()
     document.addEventListener('visibilitychange', onVis)
-    window.addEventListener('online', onVis)
+    window.addEventListener('online', onOnline)
     const iv = window.setInterval(() => document.visibilityState === 'visible' && void runSync(), 45_000)
     return () => {
       document.removeEventListener('visibilitychange', onVis)
-      window.removeEventListener('online', onVis)
+      window.removeEventListener('online', onOnline)
       window.clearInterval(iv)
     }
-  }, [runSync])
+  }, [runSync, postDue])
 
   const startSync = useCallback(
     async (code: string, fresh: boolean) => {
@@ -225,7 +218,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }
             meta.current = { code, stamps: remote.stamps, dead: remote.dead, lastSync: Date.now() }
             saveMeta(meta.current)
-            fromRemote.current = true
+            fromRemote.current = remote.data
             setData(remote.data)
             setSync({ code, status: 'ok', lastSync: meta.current.lastSync })
             return true
@@ -270,8 +263,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         meta.current = { stamps: {}, dead: {} }
         saveMeta(meta.current)
         setSync({ status: 'off' })
-        fromRemote.current = true
-        setData(emptyData())
+        const blank = emptyData()
+        fromRemote.current = blank
+        setData(blank)
       },
       toasts,
       toast,
@@ -283,21 +277,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (gone) toast('Deleted', () => setData((dd) => ({ ...dd, transactions: [...dd.transactions, gone] })))
           return { ...d, transactions: d.transactions.filter((t) => t.id !== id) }
         }),
-      replaceAll: (nd) => {
-        const { data: posted } = postRecurring(nd)
-        setData(posted)
+      replaceAll: (nd) => setData(withPosts(nd)),
+      mergeImport: (file) => {
+        const { data: nd, added } = mergeBackup(dataRef.current, file, meta.current.dead)
+        setData(withPosts(nd))
+        return added
       },
       saveAccount: (a) => setData((d) => ({ ...d, accounts: upsert(d.accounts, a) })),
       saveCategory: (c) => setData((d) => ({ ...d, categories: upsert(d.categories, c) })),
       deleteCategory: (id) =>
         setData((d) => ({ ...d, categories: d.categories.filter((c) => c.id !== id && c.parentId !== id) })),
-      saveRecurring: (r) => setData((d) => postRecurring({ ...d, recurring: upsert(d.recurring, r) }).data),
+      saveRecurring: (r) => setData((d) => withPosts({ ...d, recurring: upsert(d.recurring, r) })),
       deleteRecurring: (id) => setData((d) => ({ ...d, recurring: d.recurring.filter((r) => r.id !== id) })),
       savePeriod: (p) => setData((d) => ({ ...d, periodBudgets: upsert(d.periodBudgets, p) })),
       deletePeriod: (id) => setData((d) => ({ ...d, periodBudgets: d.periodBudgets.filter((p) => p.id !== id) })),
       setPlan: (p) => setData((d) => ({ ...d, plan: p })),
     }),
-    [data, toasts, toast, dismiss, sync, startSync, stopSync, runSync],
+    [data, toasts, toast, dismiss, sync, startSync, stopSync, runSync, withPosts],
   )
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
