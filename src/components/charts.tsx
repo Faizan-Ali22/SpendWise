@@ -66,7 +66,7 @@ export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: 
       <div className="relative flex items-end gap-[3px]" style={{ height }}>
         {budgetPerDay ? (
           <div className="absolute inset-x-0 border-t border-dashed border-amber-300/50" style={{ bottom: (budgetPerDay / max) * height }}>
-            <span className="absolute -top-4 right-0 text-[10px] text-amber-200/80">daily limit</span>
+            <span className="absolute -top-4 right-0 text-xs text-amber-200/80">daily limit</span>
           </div>
         ) : null}
         {data.map((d, i) => {

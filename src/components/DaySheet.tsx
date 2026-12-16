@@ -103,7 +103,7 @@ export function DaySheet({ range, onClose }: { range: Range | null; onClose: () 
 function Fig({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
     <div className="rounded-2xl bg-white/[.04] px-1 py-2">
-      <div className="text-[11px] text-muted">{label}</div>
+      <div className="text-xs text-muted">{label}</div>
       <div className={`figure truncate text-[clamp(13px,3.6vw,16px)] ${className}`}>{value}</div>
     </div>
   )

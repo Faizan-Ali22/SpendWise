@@ -63,7 +63,7 @@ export function Settings() {
               <span className="h-3 w-3 rounded-full" style={{ background: a.color }} />
               <span className="flex-1">
                 {a.name}
-                <span className="block text-[11px] text-muted">
+                <span className="block text-xs text-muted">
                   {a.kind}
                   {a.spendable ? '' : ' · kept aside'}
                 </span>
@@ -72,7 +72,7 @@ export function Settings() {
             </Press>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-faint">Tap an account to rename it or match its balance to your real one.</p>
+        <p className="mt-2 text-xs text-faint">Tap an account to rename it or match its balance to your real one.</p>
       </Tile>
 
       <Tile tilt={false} delay={0.05}>
@@ -93,7 +93,7 @@ export function Settings() {
                   <span className="text-xl">{catName(r.categoryId)?.icon ?? '🔁'}</span>
                   <span className="flex-1">
                     {r.note}
-                    <span className="block text-[11px] text-muted">
+                    <span className="block text-xs text-muted">
                       {r.freq === 'weekly' ? `Every ${WEEKDAYS[r.weekday ?? 0]}` : monthlyLabel(r)}
                       {nx && r.active ? ` · next ${fmtDay(nx)}` : ''}
                     </span>

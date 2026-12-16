@@ -71,7 +71,7 @@ export function CategorySheet({ onClose }: { onClose: () => void }) {
             Add
           </Press>
         </div>
-        <p className="text-[11px] text-faint">Deleting a category in use moves its entries, repeating entries and budget lines to another category first.</p>
+        <p className="text-xs text-faint">Deleting a category in use moves its entries, repeating entries and budget lines to another category first.</p>
       </div>
       {doomed && (
         <DeleteCategory
@@ -125,7 +125,7 @@ function DeleteCategory({ cat, onClose, onDelete }: { cat: Category; onClose: ()
           <p className="text-white/80">Nothing uses it, so it can go straight away.</p>
         )}
         {use.subcategories > 0 && (
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             Its {plural(use.subcategories, 'subcategory', 'subcategories')} {target && !target.parentId ? `move inside ${target.name}` : 'become top-level categories'}.
           </p>
         )}

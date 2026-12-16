@@ -49,7 +49,7 @@ export function Budget() {
                 <Ring value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0} size={window.innerWidth < 400 ? 104 : 120} stroke={window.innerWidth < 400 ? 10 : 12}>
                   <div>
                     <div className="figure whitespace-nowrap text-[clamp(.95rem,4.4vw,1.25rem)]">{money(ps.remaining)}</div>
-                    <div className="text-[10px] text-muted">left</div>
+                    <div className="text-xs text-muted">left</div>
                   </div>
                 </Ring>
                 <div className="min-w-0 flex-1 space-y-1.5">
@@ -63,7 +63,7 @@ export function Budget() {
                   <div className="text-sm">
                     Spent <span className="figure">{money(ps.spent)}</span> of {money(ps.total)}
                   </div>
-                  {ps.live && <div className="text-[11px] text-muted">Follows what you have left · minimum emergency {money(ps.buffer)}</div>}
+                  {ps.live && <div className="text-xs text-muted">Follows what you have left · minimum emergency {money(ps.buffer)}</div>}
                   {ps.state === 'live' && (
                     <div className="rounded-xl bg-white/8 px-2.5 py-1.5 text-xs">
                       <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.todayAllowance))}</span> a day for everyday spending
@@ -90,7 +90,7 @@ export function Budget() {
                         </span>
                       </div>
                       <Bar value={l.amount ? s / l.amount : s > 0 ? 2 : 0} />
-                      {s > l.amount && <div className="mt-1 text-[11px] text-rose-300">{money(s - l.amount)} over</div>}
+                      {s > l.amount && <div className="mt-1 text-xs text-rose-300">{money(s - l.amount)} over</div>}
                     </div>
                   )
                 })}
@@ -174,7 +174,7 @@ export function Budget() {
                       <span className="truncate">
                         {l.savings ? '🏦 ' : ''}
                         {l.label}
-                        <span className="ml-1.5 text-[11px] text-faint">{plan.salary ? pct(target / plan.salary) : ''}</span>
+                        <span className="ml-1.5 text-xs text-faint">{plan.salary ? pct(target / plan.salary) : ''}</span>
                       </span>
                       <span className="shrink-0">
                         <span className="figure">{money(s)}</span>
@@ -187,7 +187,7 @@ export function Budget() {
               })}
             </div>
           )}
-          <p className="mt-4 text-[11px] text-faint">Savings shows what's left this month (income minus spending). Transfers and adjustments are left out.</p>
+          <p className="mt-4 text-xs text-faint">Savings shows what's left this month (income minus spending). Transfers and adjustments are left out.</p>
         </Tile>
       </div>
 
