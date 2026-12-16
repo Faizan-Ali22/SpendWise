@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m as motion } from 'framer-motion'
 import { useState } from 'react'
 import type { Slice } from '../lib/calc'
 import { money, pct } from '../lib/format'

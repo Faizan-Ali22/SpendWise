@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { useStore } from '../../lib/store'
+import { useActions, useData } from '../../lib/store'
 import { LAST_DAY } from '../../lib/recurring'
 import { WEEKDAYS, today } from '../../lib/dates'
 import { uid } from '../../lib/format'
@@ -8,7 +8,8 @@ import type { Category, Recurring } from '../../lib/types'
 import { Press, Segmented, Sheet } from '../../components/ui'
 
 export function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: () => void }) {
-  const { data, saveRecurring, deleteRecurring, toast } = useStore()
+  const data = useData()
+  const { saveRecurring, deleteRecurring, toast } = useActions()
   const exp = data.categories.find((c) => c.kind === 'expense' && !data.categories.some((k) => k.parentId === c.id))
   const [x, setX] = useState<Recurring>(
     () => r ?? { id: uid(), type: 'expense', amount: 0, categoryId: exp?.id ?? '', accountId: data.accounts[0]?.id ?? '', note: '', freq: 'monthly', dayOfMonth: 1, weekday: 0, startDate: today(), active: true },

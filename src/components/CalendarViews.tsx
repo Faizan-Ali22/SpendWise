@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
-import { motion, type PanInfo } from 'framer-motion'
+import { m as motion, type PanInfo } from 'framer-motion'
 import { ChevronRight, Repeat } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useData } from '../lib/store'
 import { catIndex, rootId, totals } from '../lib/calc'
 import { addDays, fmtRange, monthEnd, monthKey, monthStart, shiftMonth, today, WD_SHORT, weekday } from '../lib/dates'
 import { compact, money } from '../lib/format'
@@ -28,7 +28,7 @@ interface DayAgg {
 }
 
 export function CalendarGrid({ month, onMonth, onDay }: { month: string; onMonth: (m: string) => void; onDay: (d: string) => void }) {
-  const { data } = useStore()
+  const data = useData()
   const t = today()
   const { start, end } = gridOf(month)
   const idx = useMemo(() => catIndex(data.categories), [data.categories])
@@ -183,7 +183,7 @@ function expenseOf(txs: Transaction[]) {
 }
 
 export function WeeksList({ month, onWeek }: { month: string; onWeek: (r: Range) => void }) {
-  const { data } = useStore()
+  const data = useData()
   const t = today()
   const { start, end } = gridOf(month)
   const weeks = useMemo(() => {
@@ -205,7 +205,7 @@ export function WeeksList({ month, onWeek }: { month: string; onWeek: (r: Range)
 }
 
 export function MonthsList({ year, onMonth }: { year: string; onMonth: (m: string) => void }) {
-  const { data } = useStore()
+  const data = useData()
   const cur = monthKey(today())
   const months = useMemo(() => {
     const out = Array.from({ length: 12 }, (_, i) => {
@@ -225,7 +225,7 @@ export function MonthsList({ year, onMonth }: { year: string; onMonth: (m: strin
 }
 
 export function YearsList({ onYear }: { onYear: (y: string) => void }) {
-  const { data } = useStore()
+  const data = useData()
   const cur = today().slice(0, 4)
   const years = useMemo(() => {
     const set = new Set<string>([cur])

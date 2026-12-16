@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m as motion } from 'framer-motion'
 import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Download, Flame, ShieldAlert, Sparkles, Wallet } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData, useSync } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { balances, byCategory, inRange, noteMemory, sortTx, totals } from '../lib/calc'
 import { activePeriod, bufferOf, DEFAULT_BUFFER, periodStats } from '../lib/period'
@@ -14,7 +14,9 @@ import { Bar, Empty, Press, Ring, Tile } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 
 export function Home() {
-  const { data, saveTx, deleteTx, toast, sync } = useStore()
+  const data = useData()
+  const sync = useSync()
+  const { saveTx, deleteTx, toast } = useActions()
   const [backedUp, setBackedUp] = useState(false)
   const remindBackup = !backedUp && backupDue(data.transactions.length, !!sync.code, lastBackup())
   const { openEditor, go } = useUI()

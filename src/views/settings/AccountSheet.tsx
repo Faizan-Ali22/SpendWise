@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useStore } from '../../lib/store'
+import { useActions, useData } from '../../lib/store'
 import { balances } from '../../lib/calc'
 import { nowTime, today } from '../../lib/dates'
 import { money, uid } from '../../lib/format'
@@ -8,7 +8,8 @@ import { Press, Sheet } from '../../components/ui'
 import { COLORS } from './colors'
 
 export function AccountSheet({ acc, onClose }: { acc: Account | null; onClose: () => void }) {
-  const { data, saveAccount, saveTx, toast } = useStore()
+  const data = useData()
+  const { saveAccount, saveTx, toast } = useActions()
   const bal = balances(data).byAccount.get(acc?.id ?? '') ?? 0
   const [a, setA] = useState<Account>(() => acc ?? { id: uid(), name: '', kind: 'bank', color: COLORS[data.accounts.length % COLORS.length], spendable: true })
   const [actual, setActual] = useState('')

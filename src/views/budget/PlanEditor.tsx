@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import { useStore } from '../../lib/store'
+import { useActions, useData } from '../../lib/store'
 import { money, uid } from '../../lib/format'
 import type { MonthlyPlan, PlanLine } from '../../lib/types'
 import { Press, Sheet } from '../../components/ui'
 import { CatPicker } from './CatPicker'
 
 export function PlanEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { data, setPlan, toast } = useStore()
+  const data = useData()
+  const { setPlan, toast } = useActions()
   const [p, setP] = useState<MonthlyPlan>(data.plan)
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {

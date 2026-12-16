@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, FileUp, Plus, Repeat, ShieldCheck, Upload } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData, useSync } from '../lib/store'
 import { balances } from '../lib/calc'
 import { WEEKDAYS, fmtDay, toISO, today } from '../lib/dates'
 import { money } from '../lib/format'
@@ -15,7 +15,9 @@ import { RecurringSheet } from './settings/RecurringSheet'
 import { CategorySheet } from './settings/CategorySheet'
 
 export function Settings() {
-  const { data, replaceAll, mergeImport, eraseDevice, sync, toast } = useStore()
+  const data = useData()
+  const sync = useSync()
+  const { replaceAll, mergeImport, eraseDevice, toast } = useActions()
   const bal = balances(data)
   const [acc, setAcc] = useState<Account | null | undefined>(undefined)
   const [rec, setRec] = useState<Recurring | null | undefined>(undefined)

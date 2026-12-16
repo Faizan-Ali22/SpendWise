@@ -1,7 +1,7 @@
-import { useStore } from '../../lib/store'
+import { useData } from '../../lib/store'
 
 export function CatPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const { data } = useStore()
+  const data = useData()
   return (
     <div className="flex flex-wrap gap-1.5">
       {data.categories

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import { useStore } from '../../lib/store'
+import { useActions, useData } from '../../lib/store'
 import { bufferOf, DEFAULT_BUFFER, followsBalance, periodStats } from '../../lib/period'
 import { addDays, today } from '../../lib/dates'
 import { money, uid } from '../../lib/format'
@@ -9,7 +9,8 @@ import { Press, Segmented, Sheet } from '../../components/ui'
 import { CatPicker } from './CatPicker'
 
 export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial: PeriodBudget | null }) {
-  const { data, savePeriod, deletePeriod, toast } = useStore()
+  const data = useData()
+  const { savePeriod, deletePeriod, toast } = useActions()
   const t = today()
   const [p, setP] = useState<PeriodBudget>(() =>
     initial ? structuredClone(initial) : { id: uid(), name: 'Until payday', start: t, end: addDays(t, 14), lines: [{ id: uid(), label: 'Everything', categoryIds: [], catchAll: true, amount: 0 }] },

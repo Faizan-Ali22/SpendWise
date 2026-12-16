@@ -23,7 +23,7 @@ Client-only expense tracker: Vite, React 19, TypeScript, Tailwind CSS 4, Framer 
 - **Review, QA & Shipping (`gstack`):** Use for pre-merge code review, QA checks, and shipping branches.
 - **Guardrail:** Never alter application logic without stating the plan first when a change touches core systems.
 
-Core systems here: `src/lib/store.tsx`, `src/lib/sync.ts`, `src/lib/period.ts`, `src/lib/types.ts` and `src/lib/io.ts`.
+Core systems here: `src/lib/store.tsx`, `src/lib/sync-engine.ts`, `src/lib/sync.ts`, `src/lib/period.ts`, `src/lib/types.ts` and `src/lib/io.ts`.
 
 Entry points, so each job has one owner:
 

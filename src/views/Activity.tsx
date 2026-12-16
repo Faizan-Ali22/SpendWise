@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m as motion } from 'framer-motion'
 import { CalendarCheck, Plus, Search } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { inCats, inRange, sortTx, totals } from '../lib/calc'
 import { fmtDay, monthEnd, monthKey, monthStart, today } from '../lib/dates'
@@ -24,7 +24,7 @@ const VIEWS: { id: View; label: string }[] = [
 const VIEW_KEY = 'spendwise.activityView'
 
 export function Activity() {
-  const { data } = useStore()
+  const data = useData()
   const { focusMonth, setFocusMonth } = useUI()
   const [view, setViewState] = useState<View>(() => {
     const v = localStorage.getItem(VIEW_KEY) as View | null
@@ -143,7 +143,8 @@ function Sum({ label, value, className = '' }: { label: string; value: string; c
 }
 
 function DailyList({ onDay }: { onDay: (d: string) => void }) {
-  const { data, deleteTx } = useStore()
+  const data = useData()
+  const { deleteTx } = useActions()
   const { openEditor, focusMonth } = useUI()
   const [q, setQ] = useState('')
   const [type, setType] = useState<TxType | 'all'>('all')

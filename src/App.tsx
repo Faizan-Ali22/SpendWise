@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m as motion } from 'framer-motion'
 import { BarChart3, Home as HomeIcon, ListOrdered, Plus, Settings2, Target } from 'lucide-react'
-import { StoreProvider, useStore } from './lib/store'
+import { StoreProvider, useToastList } from './lib/store'
 import { UICtx, type Tab } from './lib/ui-context'
 import { monthKey, today } from './lib/dates'
 import type { Transaction } from './lib/types'
@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
 const TITLES: Record<Tab, string> = { home: 'SpendWise', activity: 'Activity', stats: 'Stats', budget: 'Budget', settings: 'Settings' }
 
 function Toasts() {
-  const { toasts, dismiss } = useStore()
+  const { toasts, dismiss } = useToastList()
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
       <AnimatePresence>

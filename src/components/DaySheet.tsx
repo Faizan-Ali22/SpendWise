@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { Plus, Repeat } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
 import { sortTx, totals } from '../lib/calc'
 import { addDays, diffDays, fmtDay, fmtLong, fmtRange, today } from '../lib/dates'
@@ -16,7 +16,8 @@ export interface Range {
 
 /** Everything on one day (or one week), live from the store, with a way to add on any day */
 export function DaySheet({ range, onClose }: { range: Range | null; onClose: () => void }) {
-  const { data, deleteTx } = useStore()
+  const data = useData()
+  const { deleteTx } = useActions()
   const { openEditor } = useUI()
   // keep showing the last day while the pop-up slides away
   const last = useRef<Range | null>(range)

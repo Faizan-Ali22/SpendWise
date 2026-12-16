@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, Cloud, CloudOff, Copy, Eye, EyeOff, KeyRound, Loader2, RefreshCw } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { useActions, useSync } from '../lib/store'
 import { newCode, normalizeCode } from '../lib/sync'
 import { Press, Sheet, Tile } from './ui'
 
@@ -15,7 +15,9 @@ function ago(t?: number) {
 }
 
 export function SyncTile({ delay = 0 }: { delay?: number }) {
-  const { sync, startSync, stopSync, syncNow, toast } = useStore()
+  const sync = useSync()
+  const { startSync, stopSync, syncNow } = sync
+  const { toast } = useActions()
   const [join, setJoin] = useState(false)
   const [input, setInput] = useState('')
   const [show, setShow] = useState(false)
