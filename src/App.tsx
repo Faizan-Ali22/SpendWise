@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { BarChart3, Home as HomeIcon, ListOrdered, Plus, Settings2, Target } from 'lucide-react'
 import { StoreProvider, useToastList } from './lib/store'
 import { UICtx, type Tab } from './lib/ui-context'
 import { monthKey, today } from './lib/dates'
 import type { Transaction } from './lib/types'
-import { Background, Press, springy } from './components/ui'
+import { Background, EntranceCtx, Press, springy } from './components/ui'
 import { TxEditor } from './components/TxEditor'
 import { Home } from './views/Home'
 import { Activity } from './views/Activity'
@@ -61,6 +61,12 @@ function Toasts() {
 
 function Shell() {
   const [tab, setTab] = useState<Tab>('home')
+  // tabs already shown in this visit: their tiles appear at once instead of animating in again
+  const [seen, setSeen] = useState<Set<Tab>>(() => new Set())
+  const firstVisit = !seen.has(tab)
+  useEffect(() => {
+    if (!seen.has(tab)) setSeen((s) => new Set(s).add(tab))
+  }, [tab, seen])
   const [editor, setEditor] = useState<{ open: boolean; tx: Transaction | null; type: 'expense' | 'income' | 'transfer'; date?: string }>({ open: false, tx: null, type: 'expense' })
   const [focusMonth, setFocusMonth] = useState(monthKey(today()))
   const openEditor = useCallback((tx?: Transaction | null, type: 'expense' | 'income' | 'transfer' = 'expense', date?: string) => setEditor({ open: true, tx: tx ?? null, type, date }), [])
@@ -89,7 +95,9 @@ function Shell() {
           </Press>
         </header>
         <main key={tab} className="page-in">
-          <View />
+          <EntranceCtx.Provider value={firstVisit}>
+            <View />
+          </EntranceCtx.Provider>
         </main>
       </div>
 

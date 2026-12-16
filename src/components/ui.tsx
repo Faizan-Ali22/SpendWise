@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionContext, useIsPresent, m as motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps, type PanInfo } from 'framer-motion'
-import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
@@ -9,6 +9,9 @@ export const soft = { type: 'spring', stiffness: 260, damping: 28 } as const
 const finePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches
 
 /** Glass bento tile: pointer spotlight, gentle 3D tilt, squishy press when clickable */
+/** false once a tab has been shown, so its tiles don't play the entrance animation again */
+export const EntranceCtx = createContext(true)
+
 export function Tile({
   children,
   className = '',
@@ -25,6 +28,7 @@ export function Tile({
   delay?: number
   liquid?: boolean
 } & Omit<HTMLMotionProps<'div'>, 'children' | 'onClick'>) {
+  const entrance = useContext(EntranceCtx)
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
   const srx = useSpring(rx, { stiffness: 200, damping: 18 })
@@ -49,7 +53,7 @@ export function Tile({
   }
   return (
     <motion.div
-      initial={{ opacity: 0, y: finePointer ? 18 : 10, scale: finePointer ? 0.97 : 1 }}
+      initial={entrance ? { opacity: 0, y: finePointer ? 18 : 10, scale: finePointer ? 0.97 : 1 } : false}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={finePointer ? { ...soft, delay } : { duration: 0.22, ease: 'easeOut', delay: Math.min(delay, 0.12) }}
       whileTap={onClick ? { scaleX: 1.025, scaleY: 0.965 } : undefined}
