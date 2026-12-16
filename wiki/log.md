@@ -22,3 +22,9 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-16] update | gstack auto-install
 - Added `.claude/hooks/install-gstack.sh` as a SessionStart hook: installs gstack in the background on any computer that doesn't have it yet.
+
+## [2026-12-16] update | Tests, repeating entries after sync, safe import
+- Vitest tests and a pull-request check (`check.yml`) added.
+- Repeating entries post after the first pull and get low sync stamps; `lastPosted` no longer counts as an edit; equal stamps merge the same way on every device.
+- Import offers "Add missing entries" instead of always replacing.
+- Updated [architecture-overview](pages/architecture-overview.md).

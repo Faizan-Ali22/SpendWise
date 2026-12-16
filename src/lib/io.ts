@@ -47,3 +47,24 @@ export function toCSV(data: AppData) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+type Stamps = Record<string, number>
+const MERGED = ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets'] as const
+
+/**
+ * Add what a backup file has that this device doesn't, and change nothing else.
+ * Items that exist here keep their current version, and items you deleted here
+ * (listed in `dead`, the sync deletion list) are not brought back.
+ * Safe while sync is on: nothing is removed, so no device loses entries.
+ */
+export function mergeBackup(current: AppData, file: AppData, dead: Stamps = {}): { data: AppData; added: number } {
+  const out = { ...current } as AppData
+  let added = 0
+  for (const c of MERGED) {
+    const have = new Set((current[c] as { id: string }[]).map((x) => x.id))
+    const extra = (file[c] as { id: string }[]).filter((x) => !have.has(x.id) && dead[`${c}:${x.id}`] === undefined)
+    if (c === 'transactions') added = extra.length
+    if (extra.length) (out as unknown as Record<string, unknown>)[c] = [...(current[c] as { id: string }[]), ...extra]
+  }
+  return { data: out, added }
+}

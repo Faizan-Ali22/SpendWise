@@ -1,4 +1,4 @@
-import type { AppData } from './types'
+import type { AppData, Recurring } from './types'
 import { validate } from './io'
 
 /**
@@ -150,8 +150,20 @@ const COLLECTIONS = ['accounts', 'categories', 'transactions', 'recurring', 'per
 type Coll = (typeof COLLECTIONS)[number]
 const SINGLES = ['plan', 'currency'] as const
 
-/** stamp every item that differs between two versions of the data */
-export function stampChanges(prev: AppData, next: AppData, meta: SyncMeta, now = Date.now()): SyncMeta {
+/** what counts as an edit of an item. A repeating rule's `lastPosted` is bookkeeping every device updates on its own, not an edit */
+const editable = (c: Coll, item: { id: string }) => {
+  if (c !== 'recurring') return item
+  const { lastPosted: _skip, ...rest } = item as Recurring
+  return rest
+}
+const sameItem = (c: Coll, a: { id: string }, b: { id: string }) => a === b || JSON.stringify(editable(c, a)) === JSON.stringify(editable(c, b))
+
+/**
+ * Stamp every item that differs between two versions of the data.
+ * `quiet` gives items SpendWise changed by itself (repeating entries it posted) a fixed low stamp
+ * instead of "now", so a real edit or deletion from another device always wins over them.
+ */
+export function stampChanges(prev: AppData, next: AppData, meta: SyncMeta, now = Date.now(), quiet: Stamps = {}): SyncMeta {
   const stamps = { ...meta.stamps }
   const dead = { ...meta.dead }
   for (const c of COLLECTIONS) {
@@ -159,9 +171,15 @@ export function stampChanges(prev: AppData, next: AppData, meta: SyncMeta, now =
     const after = new Map((next[c] as { id: string }[]).map((x) => [x.id, x]))
     for (const [id, item] of after) {
       const old = before.get(id)
-      if (!old || (old !== item && JSON.stringify(old) !== JSON.stringify(item))) {
-        stamps[`${c}:${id}`] = now
-        delete dead[`${c}:${id}`]
+      const k = `${c}:${id}`
+      if (!old && quiet[k] !== undefined) {
+        // posted automatically: keep any deletion mark, it is newer than this copy
+        stamps[k] = Math.max(stamps[k] ?? 0, quiet[k])
+        continue
+      }
+      if (!old || !sameItem(c, old, item)) {
+        stamps[k] = now
+        delete dead[k]
       }
     }
     for (const id of before.keys()) if (!after.has(id)) dead[`${c}:${id}`] = now
@@ -176,26 +194,31 @@ const maxMerge = (a: Stamps, b: Stamps) => {
   return out
 }
 
+/** when both copies have the same stamp but differ, both devices must pick the same one, or they would swap copies forever */
+const tieBreak = <T>(l: T, r: T): T => (JSON.stringify(r) > JSON.stringify(l) ? r : l)
+
 /** combine two copies item by item; the newer edit of each item wins, deletions included */
-export function merge(local: Envelope, remote: Envelope): Envelope {
+export function merge(local: Envelope, remote: Envelope, now = Date.now()): Envelope {
   const stamps = maxMerge(local.stamps, remote.stamps)
   const dead = maxMerge(local.dead, remote.dead)
   const data = { ...local.data } as AppData
   for (const c of COLLECTIONS) {
     const L = local.data[c] as { id: string }[]
     const R = remote.data[c] as { id: string }[]
+    const lMap = new Map(L.map((x) => [x.id, x]))
     const rMap = new Map(R.map((x) => [x.id, x]))
     const seen = new Set<string>()
     const out: { id: string }[] = []
     const pick = (id: string) => {
       const k = `${c}:${id}`
-      const l = L.find((x) => x.id === id)
+      const l = lMap.get(id)
       const r = rMap.get(id)
       const lt = local.stamps[k] ?? 0
       const rt = remote.stamps[k] ?? 0
-      const item = !l ? r : !r ? l : rt > lt ? r : l
+      let item = !l ? r : !r ? l : rt > lt ? r : lt > rt ? l : tieBreak(l, r)
       const t = Math.max(l ? lt : -1, r ? rt : -1)
       if (dead[k] !== undefined && dead[k] >= t) return null
+      if (c === 'recurring' && l && r && item) item = withLatestPost(item as Recurring, l as Recurring, r as Recurring)
       return item ?? null
     }
     for (const x of [...L, ...R]) {
@@ -207,12 +230,22 @@ export function merge(local: Envelope, remote: Envelope): Envelope {
     ;(data as unknown as Record<Coll, { id: string }[]>)[c] = out
   }
   for (const s of SINGLES) {
-    if ((remote.stamps[s] ?? 0) > (local.stamps[s] ?? 0)) (data as unknown as Record<string, unknown>)[s] = remote.data[s]
+    const lt = local.stamps[s] ?? 0
+    const rt = remote.stamps[s] ?? 0
+    const value = rt > lt ? remote.data[s] : lt > rt ? local.data[s] : tieBreak(local.data[s], remote.data[s])
+    ;(data as unknown as Record<string, unknown>)[s] = value
   }
   // forget deletion marks older than 90 days so the copy does not grow forever
-  const cutoff = Date.now() - 90 * 864e5
+  const cutoff = now - 90 * 864e5
   for (const [k, v] of Object.entries(dead)) if (v < cutoff) delete dead[k]
   return { data, stamps, dead }
+}
+
+/** keep the furthest "posted up to" date of a repeating rule, so neither device posts a date twice or skips one */
+function withLatestPost(item: Recurring, l: Recurring, r: Recurring): Recurring {
+  if (l.startDate !== r.startDate || item.startDate !== l.startDate) return item
+  const last = [l.lastPosted, r.lastPosted].filter(Boolean).sort().pop()
+  return last === item.lastPosted ? item : { ...item, lastPosted: last }
 }
 
 export const sameData = (a: AppData, b: AppData) => JSON.stringify(a) === JSON.stringify(b)

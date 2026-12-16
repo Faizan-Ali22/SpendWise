@@ -18,7 +18,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 - `npm run build` runs `tsc -b && vite build`. `tsconfig.json` only includes `src/`.
 - `vite.config.ts` sets `base` from `BASE_PATH`, defaulting to `/SpendWise/`.
 - `.github/workflows/deploy.yml` builds on every push to `main` and deploys `dist/` to GitHub Pages.
-- No test runner and no linter are set up yet. The type check in the build is the only automatic check.
+- Vitest tests (`npm test`) sit next to the code as `*.test.ts`, with made-up fixtures in `src/test/`. `.github/workflows/check.yml` runs the tests and the build on every pull request, and the deploy workflow runs the tests before publishing. There is no linter.
 
 ## Layout of `src/`
 
@@ -57,13 +57,14 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 ## Repeating entries
 
-`postRecurring()` in `store.tsx` runs on open and whenever the tab becomes visible. Posted entries get the id `r-<recurringId>-<date>`, so two synced devices never post the same bill twice.
+`postRecurring()` in `lib/posting.ts` runs on open and whenever the tab becomes visible. With sync on it runs only after that sync has pulled, so a device that was closed for a while doesn't post a bill with an amount another device changed, or bring back one it deleted. Posted entries get the id `r-<recurringId>-<date>` and `createdAt` = midnight of their date, so two synced devices post the very same entry. Their sync stamp is also midnight of their date (`autoStamp`), lower than any real edit, so an edit or deletion on another device always wins. Entries with a deletion mark are never posted again.
 
 ## Sync
 
 - A 16-character Crockford base32 code is the only secret. PBKDF2-SHA256 derives both the storage id and an AES-GCM key from it.
 - Data is gzipped (when the browser supports `CompressionStream`) and encrypted in the browser, then stored at textdb.dev. The service only sees ciphertext.
-- `stampChanges()` records a last-edit time per item (`collection:id`) and deletion marks. `merge()` keeps the newer edit of each item; a deletion wins when it is newer. Deletion marks older than 90 days are dropped.
+- `stampChanges()` records a last-edit time per item (`collection:id`) and deletion marks. A repeating rule's `lastPosted` is not an edit. `merge()` keeps the newer edit of each item; a deletion wins when it is newer; equal stamps are settled the same way on every device; a repeating rule keeps the later `lastPosted` of the two copies. Deletion marks older than 90 days are dropped.
+- Importing a backup (Settings) offers "Add missing entries" (`mergeBackup()` in `io.ts`: adds only what's missing, skips anything with a deletion mark, removes nothing) or "Replace everything", which with sync on also deletes or undoes newer entries on every device, and says so.
 - `runSync()` pulls, merges, pushes when the remote copy differs, and retries up to three rounds if you edited during a fetch. It runs on open, on becoming visible or online, every 45 s while visible, and 1.2 s after a local edit.
 
 ## Budgets
