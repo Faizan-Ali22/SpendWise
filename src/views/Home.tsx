@@ -186,9 +186,9 @@ export function Home() {
         <div className="figure mt-2 text-2xl">{money(todaySpend)}</div>
         <div className="text-xs text-muted">spent</div>
         {quick.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-2">
             {quick.map((q) => (
-              <Press key={q.tx.id} onClick={() => quickAdd(q.tx.note)} className="rounded-full bg-white/8 px-2.5 py-1 text-[11px]" title={`Add ${q.tx.note} for ${money(q.tx.amount)}`}>
+              <Press key={q.tx.id} onClick={() => quickAdd(q.tx.note)} className="inline-flex min-h-11 items-center rounded-full bg-white/8 px-3.5 text-xs" title={`Add ${q.tx.note} for ${money(q.tx.amount)}`}>
                 + {q.tx.note.length > 14 ? q.tx.note.slice(0, 13) + '…' : q.tx.note}
               </Press>
             ))}

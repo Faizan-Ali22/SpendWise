@@ -101,7 +101,7 @@ export function Segmented<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`relative z-10 flex-1 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${value === o.value ? 'text-white' : 'text-white/55'}`}
+          className={`relative z-10 min-h-11 flex-1 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${value === o.value ? 'text-white' : 'text-white/55'}`}
         >
           {value === o.value && (
             <motion.span
@@ -209,7 +209,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
               {title && (
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="figure text-xl">{title}</h2>
-                  <Press onClick={onClose} className="liquid grid h-9 w-9 place-items-center rounded-full" aria-label="Close">
+                  <Press onClick={onClose} className="liquid grid h-11 w-11 place-items-center rounded-full" aria-label="Close">
                     <X size={18} />
                   </Press>
                 </div>

@@ -246,7 +246,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
                     <Press
                       key={c.id}
                       onClick={() => setCat(c.id)}
-                      className={`rounded-xl px-3 py-1.5 text-sm ${cat === c.id ? 'bg-white/90 font-semibold text-black' : 'bg-white/5 text-white/70'}`}
+                      className={`min-h-11 rounded-xl px-3.5 text-sm ${cat === c.id ? 'bg-white/90 font-semibold text-black' : 'bg-white/5 text-white/70'}`}
                     >
                       {c.icon} {c.name}
                     </Press>
@@ -294,7 +294,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       {!isAdj && suggestions.length > 0 && (
         <div className="no-scrollbar ed-gap-s flex gap-2 overflow-x-auto">
           {suggestions.map((s) => (
-            <Press key={s.tx.id} onClick={() => pickSuggestion(s.tx)} className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
+            <Press key={s.tx.id} onClick={() => pickSuggestion(s.tx)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-white/10 bg-white/5 px-4 text-xs text-white/80">
               {s.tx.note} · {money(s.tx.amount)}
             </Press>
           ))}

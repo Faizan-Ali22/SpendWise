@@ -187,11 +187,11 @@ function DailyList({ onDay }: { onDay: (d: string) => void }) {
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto">
         {(['all', 'expense', 'income', 'transfer', 'adjustment'] as const).map((v) => (
-          <Press key={v} onClick={() => setType(v)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs capitalize ${type === v ? 'bg-white text-black' : 'bg-white/6 text-white/70'}`}>
+          <Press key={v} onClick={() => setType(v)} className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-xs capitalize ${type === v ? 'bg-white text-black' : 'bg-white/6 text-white/70'}`}>
             {v === 'all' ? 'All' : v}
           </Press>
         ))}
-        <select value={cat} onChange={(e) => setCat(e.target.value)} className="shrink-0 rounded-full border-0 bg-white/6 px-3 py-1.5 text-xs outline-none" aria-label="Category filter">
+        <select value={cat} onChange={(e) => setCat(e.target.value)} className="min-h-11 shrink-0 rounded-full border-0 bg-white/6 px-4 text-xs outline-none" aria-label="Category filter">
           <option value="all">All categories</option>
           {parents.map((c) => (
             <option key={c.id} value={c.id}>
@@ -215,8 +215,8 @@ function DailyList({ onDay }: { onDay: (d: string) => void }) {
               </button>
               <span className="flex items-center gap-2">
                 {spent > 0 && <span className="figure text-xs text-muted">{money(spent)} spent</span>}
-                <Press onClick={() => openEditor(null, 'expense', g.date)} className="grid h-7 w-7 place-items-center rounded-full bg-white/[.06] text-white/70" aria-label={`Add on ${fmtDay(g.date)}`}>
-                  <Plus size={14} />
+                <Press onClick={() => openEditor(null, 'expense', g.date)} className="grid h-11 w-11 place-items-center rounded-full bg-white/[.06] text-white/70" aria-label={`Add on ${fmtDay(g.date)}`}>
+                  <Plus size={18} />
                 </Press>
               </span>
             </div>
