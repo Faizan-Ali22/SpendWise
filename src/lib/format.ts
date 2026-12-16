@@ -5,6 +5,8 @@ export const money = (n: number, sign = false) => {
   return sign && n > 0 ? `+\u2060${s}` : s
 }
 export const num = (n: number) => nf.format(Math.round(n))
+/** "1 entry", "2 entries" */
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 export const pct = (n: number) => `${(n * 100).toFixed(n < 0.1 && n > 0 ? 1 : 0)}%`
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 /** short figure for tight spaces: 950, 1.2k, 12k, 1.5M */

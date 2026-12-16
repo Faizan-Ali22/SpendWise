@@ -22,3 +22,4 @@ The full records are in `docs/adr/`. Add a new numbered file there for a decisio
 | [0003](../../docs/adr/0003-textdb-as-sync-store.md) | textdb.dev stores the encrypted copy, behind the `SyncStore` interface so it can be swapped. |
 | [0004](../../docs/adr/0004-dark-only-theme.md) | One dark theme for the glass look. |
 | [0005](../../docs/adr/0005-repeating-entries-on-each-device.md) | Each device adds repeating entries itself, with the same ids, so sync keeps one copy. |
+| [0006](../../docs/adr/0006-ui-rules-for-small-screens.md) | Every screen follows the UI rules: one daily amount, 44 px taps, 12 px text, errors beside the button. |

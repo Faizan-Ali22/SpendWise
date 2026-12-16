@@ -58,3 +58,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-16] update | One daily amount on every screen
 - Budget tab and budget editor now show `todayAllowance`, the same daily amount as Home. They showed `perDay`, which counts today's spending and gave a different number.
 - Updated [Budgets](pages/budgets.md).
+
+## [2026-12-16] ingest | UI rules from the December review
+- New page [UI rules](pages/ui-rules.md) and decision record 0006 (`docs/adr/0006-ui-rules-for-small-screens.md`), from PRs #26 to #35.
+- Updated [Decisions](pages/decisions.md) and the index.
