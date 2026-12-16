@@ -54,3 +54,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Added `GLOSSARY.md` and decision records 0001 to 0005 in `docs/adr/`.
 - New pages: [Sync](pages/sync.md), [Budgets](pages/budgets.md), [Repeating entries](pages/repeating-entries.md), [Known bugs and limits](pages/known-bugs.md), [Decisions](pages/decisions.md); the overview now links to them.
 - `scripts/check-wiki.mjs` (`npm run check:wiki`) runs on pull requests and after every push to `main` (`.github/workflows/wiki.yml`).
+
+## [2026-12-16] update | One daily amount on every screen
+- Budget tab and budget editor now show `todayAllowance`, the same daily amount as Home. They showed `perDay`, which counts today's spending and gave a different number.
+- Updated [Budgets](pages/budgets.md).

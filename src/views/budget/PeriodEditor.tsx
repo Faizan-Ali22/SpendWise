@@ -63,7 +63,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
                 <div className="flex justify-between rounded-xl bg-white/6 px-3 py-2 text-sm">
                   <span className="text-muted">Left right now</span>
                   <span className="figure">
-                    {money(preview.remaining)} · {money(Math.max(0, preview.perDay))}/day
+                    {money(preview.remaining)} · {money(Math.max(0, preview.todayAllowance))}/day
                   </span>
                 </div>
               )}
