@@ -76,3 +76,4 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-17] update | New category from the entry sheet
 - [ui-rules](pages/ui-rules.md): New entry's category grid gets a "+ New" tile after the last category that makes and selects a new category.
+- Same day: emoji suggestions from the category name added (`src/lib/emoji.ts`, about 490 words in 56 groups).
