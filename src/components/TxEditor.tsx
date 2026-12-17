@@ -1,6 +1,6 @@
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, CalendarClock, Delete, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarClock, Delete, Plus, Trash2 } from 'lucide-react'
 import { useActions, useData } from '../lib/store'
 import type { Transaction, TxType } from '../lib/types'
 import { nowTime, today } from '../lib/dates'
@@ -8,6 +8,7 @@ import { money, uid } from '../lib/format'
 import { balances, noteMemory } from '../lib/calc'
 import { activePeriod, bufferOf, DEFAULT_BUFFER } from '../lib/period'
 import { Press, Segmented, Sheet, springy } from './ui'
+import { NewCategorySheet } from './NewCategorySheet'
 
 type Editable = Exclude<TxType, 'adjustment'>
 
@@ -26,6 +27,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   const [note, setNote] = useState('')
   const [shake, setShake] = useState(0)
   const [showWhen, setShowWhen] = useState(false)
+  const [newCat, setNewCat] = useState(false) // the Add category sheet on top of this one
   const [typing, setTyping] = useState(false) // note field focused: keypad steps aside for the phone keyboard
   // "Minimum emergency" warning: shown once, then a second press saves anyway
   const [lowWarn, setLowWarn] = useState<{ after: number; min: number } | null>(null)
@@ -59,6 +61,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
     setTime(t?.time ?? nowTime())
     setShowWhen(false)
     setTyping(false)
+    setNewCat(false)
     setNote(t?.note ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial, initialDate])
@@ -273,6 +276,15 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
                 </Press>
               )
             })}
+            {/* always last, after every category, so none is pushed out */}
+            <Press
+              onClick={() => setNewCat(true)}
+              className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-white/20 px-1 py-1 text-xs text-white/70"
+              aria-label="Add a category"
+            >
+              <Plus size={16} className="text-cyan-300" />
+              <span>New</span>
+            </Press>
           </div>
           <AnimatePresence initial={false}>
             {kids.length > 0 && (
@@ -351,6 +363,18 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
         </div>
       )}
 
+      {newCat && (type === 'expense' || type === 'income') && (
+        <NewCategorySheet
+          kind={type}
+          onClose={() => setNewCat(false)}
+          onCreated={(c) => {
+            setParent(c.parentId ?? c.id)
+            setCat(c.id)
+            setNewCat(false)
+            toast(`${c.name} added`)
+          }}
+        />
+      )}
     </Sheet>
   )
 }

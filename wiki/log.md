@@ -73,3 +73,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-17] update | Entry sheet fits the screen
 - [ui-rules](pages/ui-rules.md): the New entry keypad moved into the sheet footer with Add, spacing tightened so the whole sheet fits an 800px phone, keypad hidden while the note is typed.
+
+## [2026-12-17] update | New category from the entry sheet
+- [ui-rules](pages/ui-rules.md): New entry's category grid gets a "+ New" tile after the last category that makes and selects a new category.
