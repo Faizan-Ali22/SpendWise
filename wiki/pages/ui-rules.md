@@ -32,6 +32,7 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 
 - **Errors** show next to the button that caused them, not in a toast: see the inline error above Add in `src/components/TxEditor.tsx`.
 - **Home's big number** is everything you own now minus the minimum emergency set on the budget (`bufferOf`). The line under it gives the total with the emergency included, and every account is listed under that, always open, with no fold. Faizan asked for this on 2026-12-16 in place of the daily amount.
+- **New entry sheet fits the screen.** The keypad sits in the sheet's footer with Add, so the 0 row and Add never scroll off; only the form above it can scroll on very short phones. The keypad steps aside while the note is being typed. Spacing in `src/index.css` (`.ed-*`) is sized for a phone of about 800px tall, and keys stay 44px or more.
 - **One alert at a time** on Home, and each can be hidden until the app is opened again. The minimum emergency warning comes before the backup reminder.
 - Toasts are for confirmations ("Saved", with Undo). The toast stack is announced to screen readers (`role="status"`).
 

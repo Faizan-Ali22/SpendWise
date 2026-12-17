@@ -26,6 +26,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   const [note, setNote] = useState('')
   const [shake, setShake] = useState(0)
   const [showWhen, setShowWhen] = useState(false)
+  const [typing, setTyping] = useState(false) // note field focused: keypad steps aside for the phone keyboard
   // "Minimum emergency" warning: shown once, then a second press saves anyway
   const [lowWarn, setLowWarn] = useState<{ after: number; min: number } | null>(null)
   useEffect(() => setLowWarn(null), [amt, type, acc, toAcc, open])
@@ -57,6 +58,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
     setDate(t?.date ?? initialDate ?? today())
     setTime(t?.time ?? nowTime())
     setShowWhen(false)
+    setTyping(false)
     setNote(t?.note ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial, initialDate])
@@ -175,6 +177,16 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
     <Sheet open={open} onClose={onClose} title={isAdj ? 'Balance adjustment' : initial ? 'Edit entry' : 'New entry'}
       footer={
       <>
+      {/* tactile keypad: kept in the footer so the 0 row and Add never scroll off. Hidden while the note is being typed */}
+      {!typing && (
+        <div className="mb-2 grid grid-cols-3 gap-1.5">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', isAdj ? '-' : '.', '0', 'back'].map((k) => (
+            <Press key={k} onClick={() => key(k)} className="liquid ed-key rounded-2xl text-xl font-semibold" aria-label={k === 'back' ? 'Backspace' : k}>
+              {k === 'back' ? <Delete className="mx-auto" size={22} /> : k === '-' ? '±' : k}
+            </Press>
+          ))}
+        </div>
+      )}
       {err && !lowWarn && (
         <div role="alert" className="mb-2 rounded-2xl border border-rose-300/30 bg-rose-500/10 px-3 py-2 text-[13px] leading-snug text-rose-100">
           {err}
@@ -227,7 +239,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       )}
 
       <motion.div key={shake} animate={shake ? { x: [0, -12, 10, -6, 4, 0] } : {}} transition={{ duration: 0.4 }} className="ed-amt text-center">
-        <div className="text-xs text-muted">{isAdj ? 'Amount (use − to lower the balance)' : 'Amount'}</div>
+        <div className={isAdj ? 'text-xs text-muted' : 'sr-only'}>{isAdj ? 'Amount (use − to lower the balance)' : 'Amount'}</div>
         <div className="figure ed-amt-num" style={{ color: tone }}>
           <span className="mr-1 text-2xl text-white/40">Rs</span>
           {amt ? Number(amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (amt.endsWith('.') ? '.' : '') : <span className="text-white/25">0</span>}
@@ -250,7 +262,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
                     const last = usage.lastKid.get(c.id)
                     setCat(children.length ? (children.some((k) => k.id === cat) ? cat : children.some((k) => k.id === last) ? last : undefined) : c.id)
                   }}
-                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs ${on ? 'liquid text-white' : 'bg-white/5 text-white/70'}`}
+                  className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-xs ${on ? 'liquid text-white' : 'bg-white/5 text-white/70'}`}
                   style={on ? { boxShadow: `0 0 0 1px ${c.color}, 0 8px 24px -10px ${c.color}` } : undefined}
                   aria-label={c.name}
                   aria-pressed={on}
@@ -314,7 +326,14 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
         )}
       </div>
 
-      <input className="field ed-gap-s" placeholder="Note (e.g. Metro to office)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <input
+        className="field ed-gap-s"
+        placeholder="Note (e.g. Metro to office)"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        onFocus={() => setTyping(true)}
+        onBlur={() => setTyping(false)}
+      />
       {!isAdj && suggestions.length > 0 && (
         <div className="no-scrollbar ed-gap-s flex gap-2 overflow-x-auto">
           {suggestions.map((s) => (
@@ -331,15 +350,6 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
           <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" />
         </div>
       )}
-
-      {/* tactile keypad */}
-      <div className="grid grid-cols-3 gap-2">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', isAdj ? '-' : '.', '0', 'back'].map((k) => (
-          <Press key={k} onClick={() => key(k)} className="liquid ed-key rounded-2xl text-xl font-semibold" aria-label={k === 'back' ? 'Backspace' : k}>
-            {k === 'back' ? <Delete className="mx-auto" size={22} /> : k === '-' ? '±' : k}
-          </Press>
-        ))}
-      </div>
 
     </Sheet>
   )

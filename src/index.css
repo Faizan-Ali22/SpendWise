@@ -157,13 +157,14 @@ select.field option { background: #0d1b29; }
 }
 .glass.sheet::before { display: none; }
 
-/* Entry editor scales with the screen height so the Add button always fits */
-.ed-amt { margin: clamp(.35rem, 1.6dvh, 1.25rem) 0; }
+/* New entry sheet: sized so the whole sheet, keypad and Add included, fits a phone of about 800px
+   without scrolling. Keys and the Add button never go under 44px. */
+.ed-amt { margin: clamp(.25rem, .8dvh, 1rem) 0; }
 .ed-amt-num { font-size: clamp(2.1rem, 5.6dvh, 3rem); line-height: 1.1; }
-.ed-gap { margin-bottom: clamp(.45rem, 1.4dvh, 1rem); }
-.ed-gap-s { margin-bottom: clamp(.35rem, 1dvh, .75rem); }
-.ed-key { height: clamp(2.5rem, 6dvh, 3.5rem); }
-.ed-btn { height: clamp(2.9rem, 6.4dvh, 3.5rem); }
+.ed-gap { margin-bottom: clamp(.4rem, 1dvh, 1rem); }
+.ed-gap-s { margin-bottom: clamp(.3rem, .7dvh, .75rem); }
+.ed-key { height: clamp(2.75rem, 5.5dvh, 3.5rem); }
+.ed-btn { height: clamp(2.75rem, 6dvh, 3.5rem); }
 .sheet .field { padding-top: clamp(7px, 1.2dvh, 12px); padding-bottom: clamp(7px, 1.2dvh, 12px); }
 
 /* Page switch fade. Plain CSS so pop-ups inside a page animate on their own */

@@ -70,3 +70,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 - New page [Invest](pages/invest.md) and decision record 0007 (`docs/adr/0007-invest-tab-and-settings-gear.md`): Invest takes a dock tab, Settings moves to a gear at the top right.
 - Updated [Architecture overview](pages/architecture-overview.md), [UI rules](pages/ui-rules.md), [Decisions](pages/decisions.md) and the index.
 - Added the tip of the day, past fund results and the SBP outlook section, on Faizan's ask.
+
+## [2026-12-17] update | Entry sheet fits the screen
+- [ui-rules](pages/ui-rules.md): the New entry keypad moved into the sheet footer with Add, spacing tightened so the whole sheet fits an 800px phone, keypad hidden while the note is typed.
