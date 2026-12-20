@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
-import { ArrowLeft, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowLeft, ChevronDown, TrendingDown, TrendingUp } from 'lucide-react'
 import { useData } from '../lib/store'
 import { useUI } from '../lib/ui-context'
-import { byCategory, dailySpend, inRange, totals } from '../lib/calc'
+import { byCategory, dailySpend, inRange, sliceEntries, totals } from '../lib/calc'
 import { addDays, daysInMonth, monthEnd, monthStart, shiftMonth, today } from '../lib/dates'
 import { money, pct } from '../lib/format'
 import { Bar, Empty, Press, Segmented, Tile } from '../components/ui'
 import { Donut, DayBars } from '../components/charts'
 import { MonthSwitch } from '../components/MonthSwitch'
+import { SliceEntries } from '../components/SliceEntries'
 
 export function Stats() {
   const data = useData()
-  const { focusMonth: m, setFocusMonth } = useUI()
+  const { focusMonth: m, setFocusMonth, openEditor } = useUI()
   const [kind, setKind] = useState<'expense' | 'income'>('expense')
   const [drill, setDrill] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
@@ -31,6 +32,16 @@ export function Stats() {
   const elapsed = m === t.slice(0, 7) ? Number(t.slice(8)) : m < t.slice(0, 7) ? daysInMonth(m) : 0
   const plan = data.plan
   const salaryShare = plan.salary > 0 ? tt.expense / plan.salary : 0
+  const catIdx = useMemo(() => new Map(data.categories.map((c) => [c.id, c])), [data.categories])
+  const accIdx = useMemo(() => new Map(data.accounts.map((a) => [a.id, a])), [data.accounts])
+  // a sub category, or a category with none, opens its entries; a category with sub categories opens those instead
+  const opensEntries = (id: string) => !!drill || !hasKids(id)
+  const open = picked && opensEntries(picked) ? picked : null
+  const entryDays = open ? sliceEntries(txs, data.categories, kind, open, drill ?? undefined) : []
+  const lastEntry = entryDays.length ? entryDays[entryDays.length - 1].date : monthStart(m)
+  const thisMonth = t.slice(0, 7)
+  // the chart runs to today in the current month (or the last entry if it's later), else to the month's end
+  const chartEnd = m === thisMonth ? (lastEntry > t ? lastEntry : t) : monthEnd(m)
 
   return (
     <div className="grid gap-3 md:grid-cols-2 md:gap-4">
@@ -99,21 +110,23 @@ export function Stats() {
                 const before = prevSlices.get(s.id) ?? 0
                 const delta = s.value - before
                 const canDrill = !drill && hasKids(s.id)
+                const expanded = open === s.id
                 return (
-                  <Press
-                    key={s.id}
-                    onClick={() => (canDrill ? (setDrill(s.id), setPicked(null)) : setPicked(picked === s.id ? null : s.id))}
-                    className={`w-full rounded-2xl px-3 py-2.5 text-left ${picked === s.id ? 'bg-white/8' : ''}`}
-                    whileHover={{ scale: 1.01 }}
-                  >
-                    <div className="mb-1.5 flex items-center gap-2 text-sm">
-                      <span>{s.icon}</span>
-                      <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                      <span className="figure whitespace-nowrap">{money(s.value)}</span>
-                      <span className="w-10 shrink-0 text-right text-xs text-faint">{pct(s.value / sum)}</span>
-                    </div>
-                    <Bar value={s.value / slices[0].value} color={`linear-gradient(90deg, ${s.color}99, ${s.color})`} />
-                    {((before > 0 && Math.abs(delta) >= 1) || canDrill) && (
+                  <div key={s.id}>
+                    <Press
+                      onClick={() => (canDrill ? (setDrill(s.id), setPicked(null)) : setPicked(picked === s.id ? null : s.id))}
+                      className={`w-full rounded-2xl px-3 py-2.5 text-left ${picked === s.id ? 'bg-white/8' : ''}`}
+                      whileHover={{ scale: 1.01 }}
+                      aria-expanded={canDrill ? undefined : expanded}
+                      aria-controls={canDrill ? undefined : `entries-${s.id}`}
+                    >
+                      <div className="mb-1.5 flex items-center gap-2 text-sm">
+                        <span>{s.icon}</span>
+                        <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                        <span className="figure whitespace-nowrap">{money(s.value)}</span>
+                        <span className="w-10 shrink-0 text-right text-xs text-faint">{pct(s.value / sum)}</span>
+                      </div>
+                      <Bar value={s.value / slices[0].value} color={`linear-gradient(90deg, ${s.color}99, ${s.color})`} />
                       <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                         {before > 0 && Math.abs(delta) >= 1 ? (
                           <span className={`flex items-center gap-1 whitespace-nowrap ${(delta > 0) === (kind === 'expense') ? 'text-rose-300' : 'text-emerald-300'}`}>
@@ -121,10 +134,41 @@ export function Stats() {
                             {money(Math.abs(delta))} {delta > 0 ? 'more' : 'less'}
                           </span>
                         ) : <span />}
-                        {canDrill && <span className="whitespace-nowrap text-xs text-faint">Tap for breakdown</span>}
+                        {canDrill ? (
+                          <span className="whitespace-nowrap text-xs text-faint">Tap for breakdown</span>
+                        ) : (
+                          <span className={`flex items-center gap-1 whitespace-nowrap text-xs ${expanded ? 'text-cyan-200' : 'text-faint'}`}>
+                            {expanded ? 'Hide entries' : 'See entries'}
+                            <ChevronDown size={12} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                          </span>
+                        )}
                       </div>
-                    )}
-                  </Press>
+                    </Press>
+                    <AnimatePresence initial={false}>
+                      {expanded && (
+                        <motion.div
+                          key="entries"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+                          className="overflow-hidden"
+                        >
+                          <SliceEntries
+                            id={`entries-${s.id}`}
+                            days={entryDays}
+                            color={s.color}
+                            kind={kind}
+                            start={monthStart(m)}
+                            end={chartEnd}
+                            cats={catIdx}
+                            accounts={accIdx}
+                            onOpen={(tx) => openEditor(tx)}
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 )
               })}
             </div>

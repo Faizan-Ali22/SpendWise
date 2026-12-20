@@ -122,3 +122,40 @@ export function noteMemory(txs: Transaction[]) {
   }
   return [...m.values()].sort((a, b) => b.count - a.count)
 }
+
+export interface EntryDay {
+  date: string
+  /** what this day added to the category */
+  total: number
+  /** the category's total up to and including this day */
+  running: number
+  items: Transaction[]
+}
+
+/**
+ * The entries behind one Stats slice, oldest day first, each day with its total and the running
+ * total so far. Matches the slice the same way `byCategory` builds it: by top-level category, or
+ * by the entry's own category when looking inside `parent`.
+ */
+export function sliceEntries(txs: Transaction[], cats: Category[], kind: 'expense' | 'income', sliceId: string, parent?: string): EntryDay[] {
+  const idx = catIndex(cats)
+  const hits = txs
+    .filter((t) => {
+      if (t.type !== kind) return false
+      if (!parent) return rootId(t.categoryId, idx) === sliceId
+      return rootId(t.categoryId, idx) === parent && (t.categoryId ?? 'uncategorized') === sliceId
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? '') || a.createdAt - b.createdAt)
+  const out: EntryDay[] = []
+  let running = 0
+  for (const t of hits) {
+    running += t.amount
+    const last = out[out.length - 1]
+    if (last && last.date === t.date) {
+      last.items.push(t)
+      last.total += t.amount
+      last.running = running
+    } else out.push({ date: t.date, total: t.amount, running, items: [t] })
+  }
+  return out
+}

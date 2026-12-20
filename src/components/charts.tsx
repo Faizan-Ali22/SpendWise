@@ -2,6 +2,7 @@ import { m as motion } from 'framer-motion'
 import { useState } from 'react'
 import type { Slice } from '../lib/calc'
 import { money, pct } from '../lib/format'
+import { diffDays, fmtShort } from '../lib/dates'
 
 /** donut with tappable, springy slices */
 export function Donut({ data, size = 210, onPick, picked }: { data: Slice[]; size?: number; onPick?: (id: string | null) => void; picked?: string | null }) {
@@ -116,3 +117,65 @@ export function DayBars({ data, height = 120, budgetPerDay, todayIso }: { data: 
 function dayName(iso: string) {
   return new Date(iso + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
 }
+
+/**
+ * How a total grew across a date range: a step line that climbs on each day with entries and stays
+ * flat in between, with a dot on each of those days.
+ */
+export function RunningTotal({ days, start, end, color, height = 76 }: { days: { date: string; running: number }[]; start: string; end: string; color: string; height?: number }) {
+  const span = Math.max(1, diffDays(start, end) + 1)
+  const top = days.length ? days[days.length - 1].running : 0
+  const W = 100
+  const H = 60
+  const x = (iso: string) => ((diffDays(start, iso) + 0.5) / span) * W
+  const y = (v: number) => H - (top > 0 ? (v / top) * (H - 6) : 0)
+  let line = `M0 ${H}`
+  for (const d of days) line += ` H${x(d.date).toFixed(2)} V${y(d.running).toFixed(2)}`
+  line += ` H${W}`
+  const area = `${line} V${H} H0 Z`
+  const gid = `rt-${color.replace(/[^a-z0-9]/gi, '')}`
+  return (
+    <div>
+      <div className="relative" style={{ height }}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.45} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <line x1="0" x2={W} y1={H} y2={H} stroke="rgba(255,255,255,.1)" vectorEffect="non-scaling-stroke" />
+          <motion.path d={area} fill={`url(#${gid})`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.15 }} />
+          <motion.path
+            d={line}
+            fill="none"
+            stroke={color}
+            strokeWidth={2.25}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            style={{ filter: `drop-shadow(0 0 6px ${color}88)` }}
+          />
+        </svg>
+        {days.map((d, i) => (
+          <motion.span
+            key={d.date}
+            aria-hidden="true"
+            className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+            style={{ left: `${x(d.date)}%`, top: `${(y(d.running) / H) * 100}%`, background: '#07111c', borderColor: color }}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 22, delay: 0.2 + i * 0.03 }}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between text-xs text-faint">
+        <span>{fmtShort(start)}</span>
+        <span>{fmtShort(end)}</span>
+      </div>
+    </div>
+  )
+}
+

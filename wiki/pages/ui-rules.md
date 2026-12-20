@@ -3,13 +3,14 @@ title: UI rules
 category: architecture
 summary: Rules every screen follows (one daily amount, 44 px taps, 12 px text, errors beside the button, one alert, keyboard support) and where each lives in code.
 sources:
+  - src/views/Stats.tsx, src/components/SliceEntries.tsx (2026-12-20)
   - src/index.css, src/components/ui.tsx, src/views/Home.tsx, src/components/TxEditor.tsx (2026-12-16)
   - docs/adr/0006-ui-rules-for-small-screens.md (2026-12-16)
 related:
   - architecture-overview
   - budgets
   - decisions
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 
 # UI rules
@@ -34,6 +35,7 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 - **Home's big number** is everything you own now minus the minimum emergency set on the budget (`bufferOf`). The line under it gives the total with the emergency included, and every account is listed under that, always open, with no fold. Faizan asked for this on 2026-12-16 in place of the daily amount.
 - **New entry sheet fits the screen.** The keypad sits in the sheet's footer with Add, so the 0 row and Add never scroll off; only the form above it can scroll on very short phones. The keypad steps aside while the note is being typed. Spacing in `src/index.css` (`.ed-*`) is sized for a phone of about 800px tall, and keys stay 44px or more.
 - **New category from New entry.** The category grid ends with a dashed "+ New" tile after every category, never in place of one. It opens `src/components/NewCategorySheet.tsx`, which makes a category of the entry's kind (expense or income), optionally inside a parent, and selects it. While you type the name, `src/lib/emoji.ts` picks an emoji from a word list (English and Roman Urdu) and fills the quick-pick row; picking or typing an emoji yourself stops that. Add words to a group in that file to teach it more. Deleting categories stays in Settings.
+- **Stats shows the entries behind a figure.** Tapping a sub category, or a category with no sub categories, opens its entries under the row (`src/components/SliceEntries.tsx`): entry count, days and biggest day, a running-total chart for the month, then every entry by day, oldest first, with the day's amount, its share and the total so far. Each entry shows its time, note (or category name), account and amount, and opens the editor when tapped. A category with sub categories still opens those first. `sliceEntries` in `src/lib/calc.ts` picks the entries the same way `byCategory` adds them up, so the list always matches the row's figure.
 - **One alert at a time** on Home, and each can be hidden until the app is opened again. The minimum emergency warning comes before the backup reminder.
 - Toasts are for confirmations ("Saved", with Undo). The toast stack is announced to screen readers (`role="status"`).
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balances, totals } from './calc'
+import { balances, byCategory, sliceEntries, totals } from './calc'
 import { data, tx } from '../test/fixtures'
 
 describe('balances', () => {
@@ -36,5 +36,52 @@ describe('totals', () => {
   it('ignores transfers and adjustments', () => {
     const t = totals([tx({ id: 'a', type: 'income', amount: 10 }), tx({ id: 'b', amount: 3 }), tx({ id: 'c', type: 'transfer', amount: 7, toAccountId: 'cash' }), tx({ id: 'd', type: 'adjustment', amount: 9 })])
     expect(t).toEqual({ income: 10, expense: 3, net: 7 })
+  })
+})
+
+describe('sliceEntries', () => {
+  // made-up categories and numbers only: this repository is public
+  const cats = [
+    { id: 'food', name: 'Food', kind: 'expense' as const, icon: '🍜', color: '#f97316' },
+    { id: 'food-cafe', name: 'Cafes', kind: 'expense' as const, icon: '☕', color: '#fb923c', parentId: 'food' },
+    { id: 'food-meals', name: 'Meals', kind: 'expense' as const, icon: '🍛', color: '#fdba74', parentId: 'food' },
+    { id: 'travel', name: 'Travel', kind: 'expense' as const, icon: '🚌', color: '#60a5fa' },
+  ]
+  const txs = [
+    tx({ id: 'c2', categoryId: 'food-cafe', date: '2026-01-05', time: '18:30', amount: 300 }),
+    tx({ id: 'c1', categoryId: 'food-cafe', date: '2026-01-05', time: '09:10', amount: 200 }),
+    tx({ id: 'c3', categoryId: 'food-cafe', date: '2026-01-02', amount: 150 }),
+    tx({ id: 'm1', categoryId: 'food-meals', date: '2026-01-03', amount: 400 }),
+    tx({ id: 't1', categoryId: 'travel', date: '2026-01-04', amount: 80 }),
+    tx({ id: 't2', categoryId: 'travel', date: '2026-01-06', amount: 20 }),
+    tx({ id: 'i1', type: 'income', categoryId: 'travel', date: '2026-01-04', amount: 999 }),
+    tx({ id: 'x1', type: 'transfer', categoryId: 'travel', date: '2026-01-04', amount: 999, toAccountId: 'cash' }),
+  ]
+
+  it('lists a sub category by day, oldest first, with each day and the total so far', () => {
+    const days = sliceEntries(txs, cats, 'expense', 'food-cafe', 'food')
+    expect(days.map((d) => d.date)).toEqual(['2026-01-02', '2026-01-05'])
+    expect(days[1].items.map((t) => t.id)).toEqual(['c1', 'c2'])
+    expect(days.map((d) => [d.total, d.running])).toEqual([
+      [150, 150],
+      [500, 650],
+    ])
+  })
+
+  it('lists a category with no sub categories, leaving out income, transfers and other categories', () => {
+    const days = sliceEntries(txs, cats, 'expense', 'travel')
+    expect(days.flatMap((d) => d.items.map((t) => t.id))).toEqual(['t1', 't2'])
+    expect(days[days.length - 1].running).toBe(100)
+  })
+
+  it('adds up to the same figure Stats shows for the slice', () => {
+    for (const s of byCategory(txs, cats, 'expense', 'food')) {
+      const days = sliceEntries(txs, cats, 'expense', s.id, 'food')
+      expect(days[days.length - 1].running).toBe(s.value)
+    }
+    for (const s of byCategory(txs, cats, 'expense')) {
+      const days = sliceEntries(txs, cats, 'expense', s.id)
+      expect(days[days.length - 1].running).toBe(s.value)
+    }
   })
 })
