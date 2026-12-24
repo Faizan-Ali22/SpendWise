@@ -1,0 +1,99 @@
+name: Build APK
+
+# Builds an Android app for personal use that opens the live site, so a push to main reaches it through
+# the same Update banner as the browser. Run it by hand, only when this file or the app icon changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # shown only if the very first start has no internet; after that the site's service worker covers offline
+      - name: Page for a first start with no internet
+        run: |
+          mkdir www
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>SpendWise</title>
+          <body style="background:#050b12;color:#eee;font:18px sans-serif;text-align:center;padding:30vh 24px 0">
+          <p>SpendWise couldn't load. Connect to the internet and try again.</p>
+          <button style="font:inherit;padding:14px 24px" onclick="location.replace('https://faizan-ali22.github.io/SpendWise/')">Try again</button>
+          HTML
+
+      - name: Create the Android project
+        run: |
+          npm ci
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.faizan.spendwise",
+            "appName": "SpendWise",
+            "webDir": "www",
+            "server": {
+              "url": "https://faizan-ali22.github.io",
+              "appStartPath": "/SpendWise/",
+              "errorPath": "index.html"
+            },
+            "backgroundColor": "#050b12",
+            "android": { "adjustMarginsForEdgeToEdge": "auto" }
+          }
+          JSON
+          npx cap add android
+
+      - name: Vibration, icon and version
+        run: |
+          cd android/app
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>|' src/main/AndroidManifest.xml
+          sed -i "s|versionCode 1|versionCode ${{ github.run_number }}|" build.gradle
+          cp ../../public/icons/maskable-512.png src/main/res/drawable/app_icon.png
+          for f in ic_launcher ic_launcher_round; do
+            cat > src/main/res/mipmap-anydpi-v26/$f.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/black" />
+              <foreground>
+                  <inset android:drawable="@drawable/app_icon" android:inset="16.7%" />
+              </foreground>
+          </adaptive-icon>
+          XML
+          done
+
+      # the same key every time lets a new APK install over the old one and keep your data
+      - name: Load the signing key
+        env:
+          KEY: ${{ secrets.APK_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::No APK_KEY secret: this APK won't install over an earlier one"
+          else
+            mkdir -p ~/.android
+            echo "$KEY" | base64 -di > ~/.android/debug.keystore
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          fi
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk ../SpendWise.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpendWise-apk
+          path: SpendWise.apk

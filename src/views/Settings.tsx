@@ -126,9 +126,8 @@ export function Settings() {
         <div className="tile-label mb-3">Your data</div>
         <div className="grid grid-cols-2 gap-2">
           <Press
-            onClick={() => {
-              download(data)
-              setBackupAt(Date.now())
+            onClick={async () => {
+              if (await download(data)) setBackupAt(Date.now())
             }}
             className="liquid flex flex-col items-center gap-1.5 rounded-2xl py-4 text-xs font-semibold">
             <Download size={18} /> Back up (JSON)

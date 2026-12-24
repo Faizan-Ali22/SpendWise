@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
-import { BarChart3, Home as HomeIcon, ListOrdered, Plus, Settings2, Sprout, Target } from 'lucide-react'
+import { BarChart3, Home as HomeIcon, ListOrdered, Plus, RefreshCw, Settings2, Sprout, Target } from 'lucide-react'
 import { StoreProvider, useToastList } from './lib/store'
 import { UICtx, type Tab } from './lib/ui-context'
 import { monthKey, today } from './lib/dates'
+import { useUpdate } from './lib/update'
 import type { Transaction } from './lib/types'
 import { Background, EntranceCtx, Press, springy } from './components/ui'
 import { TxEditor } from './components/TxEditor'
@@ -63,6 +64,21 @@ function Toasts() {
   )
 }
 
+/** a new version is downloaded and ready: one tap switches to it */
+function UpdateBanner() {
+  const { ready, apply } = useUpdate()
+  if (!ready) return null
+  return (
+    <div role="status" className="mb-3 flex items-center gap-3 rounded-3xl border border-cyan-300/25 bg-cyan-400/10 py-1.5 pl-4 pr-1.5 md:mb-4">
+      <RefreshCw size={18} className="shrink-0 text-cyan-300" />
+      <p className="min-w-0 flex-1 text-sm leading-snug text-cyan-100">A new version of SpendWise is ready.</p>
+      <Press onClick={apply} className="min-h-11 shrink-0 rounded-full bg-white px-4 text-xs font-semibold text-black">
+        Update
+      </Press>
+    </div>
+  )
+}
+
 function Shell() {
   const [tab, setTab] = useState<Tab>('home')
   // tabs already shown in this visit: their tiles appear at once instead of animating in again
@@ -108,6 +124,7 @@ function Shell() {
             </Press>
           </div>
         </header>
+        <UpdateBanner />
         <main key={tab} className="page-in">
           <EntranceCtx.Provider value={firstVisit}>
             <Suspense fallback={<div className="py-16 text-center text-sm text-muted">Loading</div>}>

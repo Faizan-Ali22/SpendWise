@@ -93,8 +93,8 @@ export function Home() {
           </div>
           {banner.kind === 'backup' && (
             <Press
-              onClick={() => {
-                download(data)
+              onClick={async () => {
+                if (!(await download(data))) return
                 setBackedUp(true)
                 toast('Backup saved')
               }}

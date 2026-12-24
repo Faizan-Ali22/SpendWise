@@ -5,7 +5,8 @@
  * - Pages: network first (so you get the newest version when online), the saved copy when offline.
  * - Built files have a hash in their name, so a saved copy never goes stale: cache first.
  * - Other sites (the sync server) are never touched here.
- * - A new version waits until every SpendWise tab is closed, so an open tab never loses its files.
+ * - A new version waits until every SpendWise tab is closed, so an open tab never loses its files,
+ *   unless the app asks it to take over now (the Update button), which reloads the page straight after.
  */
 const VERSION = '__VERSION__'
 const PRECACHE = __PRECACHE__
@@ -14,6 +15,10 @@ const PAGE = new URL('index.html', self.registration.scope).href
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)))
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') void self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {

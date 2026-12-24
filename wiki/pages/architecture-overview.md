@@ -12,7 +12,7 @@ related:
   - known-bugs
   - decisions
   - invest
-updated: 2026-12-16
+updated: 2026-12-24
 ---
 
 # Architecture overview
@@ -23,16 +23,18 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 - Vite 8, React 19, TypeScript (strict, `noUnusedLocals`), Tailwind CSS 4 through `@tailwindcss/vite`, Framer Motion, lucide-react icons.
 - `npm run build` runs `tsc -b && vite build`. `tsconfig.json` only includes `src/`.
-- `vite.config.ts` sets `base` from `BASE_PATH`, defaulting to `/SpendWise/`. Its `serviceWorker` plugin builds `dist/sw.js` from `sw/sw.js`, filling in the list of built and `public/` files so the app opens offline. Pages are network first, hashed files cache first, other sites (the sync server) are left alone, and a new version waits until every tab is closed. `main.tsx` registers it in production only.
+- `vite.config.ts` sets `base` from `BASE_PATH`, defaulting to `/SpendWise/`. Its `serviceWorker` plugin builds `dist/sw.js` from `sw/sw.js`, filling in the list of built and `public/` files so the app opens offline. Pages are network first, hashed files cache first, other sites (the sync server) are left alone, and a new version waits until every tab is closed or you tap Update. `lib/update.ts` registers it in production only, looks for a new version whenever the app comes back to the front, and shows the Update banner in `App.tsx`.
 - `public/icons/` holds the PNG app icons (192, 512, maskable 512, Apple touch 180), made from `favicon.svg`.
 - `.github/workflows/deploy.yml` builds on every push to `main` and deploys `dist/` to GitHub Pages.
+- **Android app**: `.github/workflows/apk.yml`, run by hand from the Actions tab, builds a Capacitor app for personal use (a debug APK, not for the Play Store) that opens the live site. A push to `main` reaches it through the same Update banner, and it works offline through the same service worker after the first start with internet. A new APK is only needed when that file or the icon changes. Its data is separate from the browser's; sync or a backup file moves it. The `APK_KEY` secret (a base64 keystore) keeps the signature the same, so a new APK installs over the old one. The Capacitor config must stay JSON: its CLI can't read a `.ts` config with TypeScript 7.
+- `lib/save-file.ts` hands over backups and CSVs: a download in the browser, the share sheet in the Android app, where downloads don't work.
 - Vitest tests (`npm test`) sit next to the code as `*.test.ts`, with made-up fixtures in `src/test/`. `.github/workflows/check.yml` runs the tests and the build on every pull request, and the deploy workflow runs the tests before publishing. There is no linter.
 
 ## Layout of `src/`
 
 | Path | Role |
 |---|---|
-| `main.tsx` | Entry. Installs the scroll guard, registers the service worker in production, wraps `App` in `LazyMotion` and `MotionConfig reducedMotion="user"`. |
+| `main.tsx` | Entry. Installs the scroll guard, registers the service worker through `lib/update.ts`, wraps `App` in `LazyMotion` and `MotionConfig reducedMotion="user"`. |
 | `App.tsx` | Shell: five dock tabs (Home, Activity, Stats, Budget, Invest), the Settings gear at the top right, toasts, the shared transaction editor, bottom tab bar. Invest loads on demand with `React.lazy`. Provides `UICtx`. |
 | `lib/types.ts` | The data model. `AppData` is the whole saved state. |
 | `lib/store.tsx` | `StoreProvider` and the hooks components use: `useData()` (the data), `useActions()` (every change, plus `toast`; stable), `useSync()` (sync status and controls). Each is its own context, so a sync check or a toast doesn't redraw every tab. |
