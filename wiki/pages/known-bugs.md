@@ -9,7 +9,7 @@ related:
   - sync
   - repeating-entries
   - decisions
-updated: 2026-12-16
+updated: 2026-12-24
 ---
 
 # Known bugs and limits
@@ -27,6 +27,6 @@ Fixed problems are listed in `wiki/log.md`; this page keeps what is still true. 
 - **Bills appear when the app opens**, not at midnight, because there is no server (ADR 0005).
 - **A monthly entry is added at most once a month.** Moving a rule's day later in a month where it was already added waits until next month.
 - **Dates follow the device's time zone.** "Today" is the device's local date, so traveling across time zones can shift which day an entry lands on.
-- **A new version waits until every SpendWise tab is closed** before the service worker switches to it.
+- **A new version waits until you tap Update** or every SpendWise tab is closed. Tapping Update reloads the page, so an entry still being typed is lost.
 - **Deletion marks are kept 90 days.** A device offline for longer drops items that were deleted elsewhere only if it hadn't touched them for 90 days; anything it edited while away comes back.
 - **Dark theme only** (ADR 0004).

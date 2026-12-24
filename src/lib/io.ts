@@ -2,6 +2,7 @@ import type { AppData } from './types'
 import { emptyData } from './defaults'
 import { today } from './dates'
 import { noteBackup } from './device'
+import { saveFile } from './save-file'
 
 export function validate(raw: unknown): AppData {
   if (!raw || typeof raw !== 'object') throw new Error('Not a SpendWise file')
@@ -20,17 +21,11 @@ export function validate(raw: unknown): AppData {
   } as AppData
 }
 
-export function download(data: AppData) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `spendwise-backup-${today()}.json`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  noteBackup()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+/** hands you a backup file; false if you closed the share sheet, which doesn't count as a backup */
+export async function download(data: AppData): Promise<boolean> {
+  const saved = await saveFile(`spendwise-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json')
+  if (saved) noteBackup()
+  return saved
 }
 
 export function toCSV(data: AppData) {
@@ -41,13 +36,7 @@ export function toCSV(data: AppData) {
   for (const t of [...data.transactions].sort((a, b) => a.date.localeCompare(b.date))) {
     rows.push([t.date, t.time ?? '', t.type, String(t.amount), cat.get(t.categoryId ?? '') ?? '', acc.get(t.accountId) ?? '', acc.get(t.toAccountId ?? '') ?? '', t.note])
   }
-  const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `spendwise-${today()}.csv`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  void saveFile(`spendwise-${today()}.csv`, rows.map((r) => r.map(esc).join(',')).join('\n'), 'text/csv')
 }
 
 type Stamps = Record<string, number>

@@ -80,3 +80,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-20] update | Entries behind each category in Stats
 - [ui-rules](pages/ui-rules.md): tapping a sub category, or a category with none, in Stats opens its entries by day with a running-total chart, on Faizan's ask.
+
+## [2026-12-24] update | Android app and Update banner
+- [architecture-overview](pages/architecture-overview.md): `.github/workflows/apk.yml` builds an Android app that opens the live site. A new version now shows an Update banner, in the app and in the browser.
+- Backups and CSVs go through `src/lib/save-file.ts`, which opens the share sheet in the Android app. A closed share sheet no longer counts as a backup.
