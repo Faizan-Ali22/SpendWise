@@ -34,6 +34,17 @@ export interface Transaction {
   toAccountId?: string
   note: string
   recurringId?: string
+  /** paid from the set-aside list, so it was already out of the daily allowance */
+  planned?: boolean
+  createdAt: number
+}
+
+/** money put aside for an expense you haven't paid yet. Not an entry: it never counts as spent */
+export interface SetAside {
+  id: string
+  label: string
+  /** always positive */
+  amount: number
   createdAt: number
 }
 
@@ -110,5 +121,6 @@ export interface AppData {
   transactions: Transaction[]
   recurring: Recurring[]
   periodBudgets: PeriodBudget[]
+  setAside: SetAside[]
   plan: MonthlyPlan
 }

@@ -3,6 +3,7 @@ title: UI rules
 category: architecture
 summary: Rules every screen follows (one daily amount, 44 px taps, 12 px text, errors beside the button, one alert, keyboard support) and where each lives in code.
 sources:
+  - src/views/Budget.tsx, src/views/budget/LeftInHand.tsx (2026-12-27)
   - src/views/Stats.tsx, src/components/SliceEntries.tsx (2026-12-20)
   - src/index.css, src/components/ui.tsx, src/views/Home.tsx, src/components/TxEditor.tsx (2026-12-16)
   - docs/adr/0006-ui-rules-for-small-screens.md (2026-12-16)
@@ -10,7 +11,7 @@ related:
   - architecture-overview
   - budgets
   - decisions
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 # UI rules
@@ -21,6 +22,8 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 
 - **One daily amount.** The Budget tab and the budget editor both show `todayAllowance` from `src/lib/period.ts`, fixed at the start of the day. Don't show `perDay` as "per day" anywhere; it moves as you spend and disagreed with Home. See [Budgets](budgets.md).
 - Money goes through `money()` in `src/lib/format.ts` (whole rupees, sign kept with the amount). Counts go through `plural()` so it says "1 entry", not "1 entries".
+
+- **Show the sum on Budget.** The tab opens with money now, each thing set aside, left in hand, emergency and free to spend, in that order, so every figure can be checked by eye. Don't add another "left" figure beside it; the budget tile shows days left, the daily amount and what was spent.
 
 ## Size
 

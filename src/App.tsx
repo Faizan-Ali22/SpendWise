@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { BarChart3, Home as HomeIcon, ListOrdered, Plus, RefreshCw, Settings2, Sprout, Target } from 'lucide-react'
 import { StoreProvider, useToastList } from './lib/store'
-import { UICtx, type Tab } from './lib/ui-context'
+import { UICtx, type Prefill, type Tab } from './lib/ui-context'
 import { monthKey, today } from './lib/dates'
 import { useUpdate } from './lib/update'
 import type { Transaction } from './lib/types'
@@ -87,9 +87,9 @@ function Shell() {
   useEffect(() => {
     if (!seen.has(tab)) setSeen((s) => new Set(s).add(tab))
   }, [tab, seen])
-  const [editor, setEditor] = useState<{ open: boolean; tx: Transaction | null; type: 'expense' | 'income' | 'transfer'; date?: string }>({ open: false, tx: null, type: 'expense' })
+  const [editor, setEditor] = useState<{ open: boolean; tx: Transaction | null; type: 'expense' | 'income' | 'transfer'; date?: string; prefill?: Prefill }>({ open: false, tx: null, type: 'expense' })
   const [focusMonth, setFocusMonth] = useState(monthKey(today()))
-  const openEditor = useCallback((tx?: Transaction | null, type: 'expense' | 'income' | 'transfer' = 'expense', date?: string) => setEditor({ open: true, tx: tx ?? null, type, date }), [])
+  const openEditor = useCallback((tx?: Transaction | null, type: 'expense' | 'income' | 'transfer' = 'expense', date?: string, prefill?: Prefill) => setEditor({ open: true, tx: tx ?? null, type, date, prefill }), [])
   const go = useCallback((t: Tab) => {
     setTab(t)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -154,7 +154,7 @@ function Shell() {
         </div>
       </nav>
 
-      <TxEditor open={editor.open} initial={editor.tx} defaultType={editor.type} initialDate={editor.date} onClose={() => setEditor((e) => ({ ...e, open: false }))} />
+      <TxEditor open={editor.open} initial={editor.tx} defaultType={editor.type} initialDate={editor.date} prefill={editor.prefill} onClose={() => setEditor((e) => ({ ...e, open: false }))} />
     </UICtx.Provider>
   )
 }

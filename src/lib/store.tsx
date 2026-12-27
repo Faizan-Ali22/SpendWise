@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { Account, AppData, Category, MonthlyPlan, PeriodBudget, Recurring, Transaction } from './types'
+import type { Account, AppData, Category, MonthlyPlan, PeriodBudget, Recurring, SetAside, Transaction } from './types'
 import { mergeBackup } from './io'
 import { removeCategory } from './categories'
 import { ToastProvider, useToast, type ShowToast } from './toasts'
@@ -23,6 +23,8 @@ export interface Actions {
   deleteRecurring: (id: string) => void
   savePeriod: (p: PeriodBudget) => void
   deletePeriod: (id: string) => void
+  saveSetAside: (x: SetAside) => void
+  deleteSetAside: (id: string) => void
   setPlan: (p: MonthlyPlan) => void
   /** clear this device (other devices keep their data) */
   eraseDevice: () => void
@@ -72,6 +74,8 @@ function DataProvider({ children }: { children: ReactNode }) {
       deleteRecurring: (id) => setData((d) => ({ ...d, recurring: d.recurring.filter((r) => r.id !== id) })),
       savePeriod: (p) => setData((d) => ({ ...d, periodBudgets: upsert(d.periodBudgets, p) })),
       deletePeriod: (id) => setData((d) => ({ ...d, periodBudgets: d.periodBudgets.filter((p) => p.id !== id) })),
+      saveSetAside: (x) => setData((d) => ({ ...d, setAside: upsert(d.setAside, x) })),
+      deleteSetAside: (id) => setData((d) => ({ ...d, setAside: d.setAside.filter((x) => x.id !== id) })),
       setPlan: (p) => setData((d) => ({ ...d, plan: p })),
     }),
     [toast, eraseDevice, setData, withPosts, current, deadMarks],

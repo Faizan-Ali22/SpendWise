@@ -140,7 +140,7 @@ export async function push(code: string, env: Envelope, store: SyncStore = syncS
 
 /* ---------- change tracking & merge ---------- */
 
-const COLLECTIONS = ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets'] as const
+export const COLLECTIONS = ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets', 'setAside'] as const
 type Coll = (typeof COLLECTIONS)[number]
 const SINGLES = ['plan', 'currency'] as const
 

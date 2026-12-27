@@ -5,7 +5,7 @@ import { postRecurring } from './posting'
 import { askToKeep } from './device'
 import { load, save } from './storage'
 import type { ShowToast } from './toasts'
-import { loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type Stamps, type SyncMeta } from './sync'
+import { COLLECTIONS, loadMeta, merge, pull, push, saveMeta, sameData, stampChanges, type Envelope, type Stamps, type SyncMeta } from './sync'
 
 export interface SyncState {
   code?: string
@@ -153,7 +153,7 @@ export function useSyncedData(toast: ShowToast) {
         const now = Date.now()
         const stamps = { ...m.stamps }
         const d = dataRef.current
-        for (const c of ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets'] as const)
+        for (const c of COLLECTIONS)
           for (const x of d[c] as { id: string }[]) stamps[`${c}:${x.id}`] = now
         stamps.plan = now
         stamps.currency = now

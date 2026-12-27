@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { activePeriod, effectiveLines, periodStats } from './period'
-import { data, tx } from '../test/fixtures'
+import { activePeriod, effectiveLines, handStats, periodStats } from './period'
+import { data, rule, tx } from '../test/fixtures'
 import type { PeriodBudget } from './types'
 
 // made-up numbers only
@@ -116,5 +116,77 @@ describe('periodStats', () => {
     expect(later.todayAllowance).toBe(0)
     expect(ended.state).toBe('ended')
     expect(ended.todayAllowance).toBe(0)
+  })
+})
+
+describe('handStats (the sum at the top of the Budget tab)', () => {
+  // 30,000 in, 2,000 spent on food before today: 28,000 now. Days left including today: 5
+  const base = [
+    tx({ id: 'pay', type: 'income', amount: 30000, categoryId: 'salary', date: '2026-01-01' }),
+    tx({ id: 'f', amount: 2000, categoryId: 'food-meals', date: '2026-01-02' }),
+  ]
+  const shoes = { id: 's', label: 'Shoes', amount: 3000, createdAt: 1 }
+  const d = (over: Parameters<typeof data>[0] = {}) => data({ transactions: base, periodBudgets: [budget()], ...over })
+
+  it('takes everything set aside out of the money you have, then the emergency amount', () => {
+    const h = handStats(d({ setAside: [shoes] }))
+    expect(h.now).toBe(28000)
+    expect(h.items.map((x) => [x.label, x.amount, x.from])).toEqual([['Rent', 2000, 'bill'], ['Shoes', 3000, 'own']])
+    expect(h.left).toBe(28000 - 2000 - 3000)
+    expect(h.free).toBe(23000 - 500)
+  })
+
+  it('works without a budget', () => {
+    const h = handStats(d({ periodBudgets: [], setAside: [shoes] }))
+    expect(h.left).toBe(25000)
+    expect(h.emergency).toBe(500)
+  })
+
+  it('goes below zero when more is set aside than there is', () => {
+    expect(handStats(d({ periodBudgets: [], setAside: [{ ...shoes, amount: 30000 }] })).left).toBe(-2000)
+  })
+
+  it('only keeps the unpaid part of a bill, so paying it changes nothing', () => {
+    const before = handStats(d()).left
+    const part = handStats(d({ transactions: [...base, tx({ id: 'r1', amount: 500, categoryId: 'bills', date: '2026-01-06' })] }))
+    const paid = handStats(d({ transactions: [...base, tx({ id: 'r1', amount: 2000, categoryId: 'bills', date: '2026-01-06' })] }))
+    expect(part.items[0].amount).toBe(1500)
+    expect(part.left).toBe(before)
+    expect(paid.items).toEqual([])
+    expect(paid.left).toBe(before)
+  })
+
+  it('counts a repeating expense due before the budget ends once, and not when a fixed bill covers it', () => {
+    const gym = rule({ id: 'g', note: 'Gym', categoryId: 'subs-gym', amount: 1500, dayOfMonth: 8 })
+    const net = rule({ id: 'n', categoryId: 'bills', amount: 900, dayOfMonth: 9 })
+    const late = rule({ id: 'l', categoryId: 'subs-gym', amount: 700, dayOfMonth: 20 })
+    const h = handStats(d({ recurring: [gym, net, late] }))
+    expect(h.items.map((x) => [x.label, x.amount, x.date])).toEqual([['Rent', 2000, undefined], ['Gym', 1500, '2026-01-08']])
+    const posted = d({ recurring: [{ ...gym, lastPosted: '2026-01-08' }], transactions: [...base, tx({ id: 'r-g-2026-01-08', amount: 1500, categoryId: 'subs-gym', date: '2026-01-08' })] })
+    expect(handStats(posted).left).toBe(h.left)
+  })
+
+  it('shares the free money over the days left as the daily amount', () => {
+    const x = d({ setAside: [shoes] })
+    expect(periodStats(budget(), x).todayAllowance).toBe(handStats(x).free / 5)
+  })
+
+  it("keeps today's amount and what's left the same when a set-aside expense is paid", () => {
+    const before = d({ setAside: [shoes] })
+    const after = d({ transactions: [...base, tx({ id: 'p', amount: 3000, categoryId: 'oneoff', date: '2026-01-06', planned: true })] })
+    expect(handStats(after).left).toBe(handStats(before).left)
+    expect(periodStats(budget(), after).todayAllowance).toBe(periodStats(budget(), before).todayAllowance)
+    vi.setSystemTime(new Date('2026-01-07T10:00:00'))
+    expect(periodStats(budget(), after).todayAllowance).toBe(handStats(after).free / 4)
+  })
+
+  it('shares only what is not set aside between the budget lines', () => {
+    const { lines, total } = effectiveLines(budget(), d({ setAside: [shoes] }), 2000)
+    expect(lines.reduce((s, l) => s + l.amount, 0)).toBe(total - 3000)
+  })
+
+  it('leaves a budget with a fixed total as it is', () => {
+    const p = budget({ fixedTotal: true })
+    expect(periodStats(p, d({ setAside: [shoes] })).todayAllowance).toBe(periodStats(p, d()).todayAllowance)
   })
 })

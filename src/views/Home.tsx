@@ -56,7 +56,7 @@ export function Home() {
   const quickAdd = (note: string) => {
     const m = quick.find((q) => q.tx.note === note)
     if (!m) return
-    const x = { ...m.tx, id: uid(), date: t, time: new Date().toTimeString().slice(0, 5), createdAt: Date.now(), recurringId: undefined }
+    const x = { ...m.tx, id: uid(), date: t, time: new Date().toTimeString().slice(0, 5), createdAt: Date.now(), recurringId: undefined, planned: undefined }
     saveTx(x)
     toast(`Added ${note}: ${money(x.amount)}`, () => deleteTx(x.id))
   }

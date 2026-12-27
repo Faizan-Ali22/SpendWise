@@ -40,6 +40,15 @@ describe('merge', () => {
     expect(out.data.transactions.map((t) => [t.id, t.amount])).toEqual([['a', 2]])
   })
 
+  it('brings a set-aside expense to the other device, and takes it off there once paid', () => {
+    const item = { id: 's', label: 'Shoes', amount: 3000, createdAt: 1 }
+    const added = stampChanges(data(), data({ setAside: [item] }), blank(), 10)
+    const b = merge(env(data(), blank()), env(data({ setAside: [item] }), added), at('2026-01-20'))
+    expect(b.data.setAside).toEqual([item])
+    const paid = stampChanges(data({ setAside: [item] }), data(), added, at('2026-01-19'))
+    expect(merge(b, env(data(), paid), at('2026-01-20')).data.setAside).toEqual([])
+  })
+
   it('gives the same answer on both devices when stamps tie', () => {
     const l = env(data({ transactions: [tx({ id: 'a', amount: 1 })] }), { stamps: { 'transactions:a': 10 }, dead: {} })
     const r = env(data({ transactions: [tx({ id: 'a', amount: 2 })] }), { stamps: { 'transactions:a': 10 }, dead: {} })

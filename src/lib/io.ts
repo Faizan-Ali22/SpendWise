@@ -16,6 +16,8 @@ export function validate(raw: unknown): AppData {
     categories: Array.isArray(d.categories) && d.categories.length ? d.categories : base.categories,
     recurring: Array.isArray(d.recurring) ? d.recurring : [],
     periodBudgets: Array.isArray(d.periodBudgets) ? d.periodBudgets : [],
+    // missing in data saved before the set-aside list existed
+    setAside: Array.isArray(d.setAside) ? d.setAside.filter((x) => x && typeof x.id === 'string' && Number.isFinite(x.amount)) : [],
     plan: d.plan ?? base.plan,
     transactions: d.transactions.filter((t) => t && typeof t.amount === 'number' && typeof t.date === 'string'),
   } as AppData
@@ -40,7 +42,7 @@ export function toCSV(data: AppData) {
 }
 
 type Stamps = Record<string, number>
-const MERGED = ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets'] as const
+const MERGED = ['accounts', 'categories', 'transactions', 'recurring', 'periodBudgets', 'setAside'] as const
 
 /**
  * Add what a backup file has that this device doesn't, and change nothing else.
