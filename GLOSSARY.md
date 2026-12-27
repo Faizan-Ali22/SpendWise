@@ -23,8 +23,11 @@ The words SpendWise uses for money, budgets and sync, as the code and the screen
 - **Fixed bill** (`fixed`): a line reserved up front, such as rent. It isn't part of the daily allowance.
 - **Keep** (`keep`): in a budget that follows the balance, a line that stays at its set amount instead of growing or shrinking with the balance.
 - **Follows the balance** (default; `fixedTotal` unset): the budget's total is what you own now, plus what you already spent in the period, minus the minimum emergency. Lines that aren't fixed or kept share it in proportion to their set amounts. **Fixed total** (`fixedTotal: true`) uses the line amounts as set.
+- **Set-aside expense** (`SetAside`): money you put aside on the Budget tab for something you haven't paid yet. Not an entry, so it never counts as spent. Tapping **Paid** starts an entry from it, and saving that entry takes it off the list.
+- **Left in hand** (`handStats`): what you own now minus everything set aside: unpaid fixed bills, repeating expenses due before the budget ends, and set-aside expenses. The minimum emergency is still in it.
+- **Free to spend**: left in hand minus the minimum emergency.
 - **Minimum emergency** (`buffer`, default 500): money a balance-based budget leaves out, and the amount Home warns you about when your total drops under it.
-- **Daily allowance** (`todayAllowance`): what you can spend today. Set at the start of the day, so spending today doesn't change it.
+- **Daily allowance** (`todayAllowance`): what you can spend today. It is free to spend shared over the days left, set at the start of the day, so spending today doesn't change it.
 - **Monthly plan** (`MonthlyPlan`): a salary split into lines with two versions, **Plan A** and **Plan B** (names can be changed), one of them active. **Savings lines** are targets, not spending.
 
 ## Sync and safety

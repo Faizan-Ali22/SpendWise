@@ -59,7 +59,7 @@ SpendWise is a static, client-only expense tracker. There is no backend of its o
 
 ## Data model
 
-`AppData` (version 1) holds `accounts`, `categories` (with optional `parentId`), `transactions`, `recurring`, `periodBudgets`, `plan` (monthly A/B plan) and `currency`.
+`AppData` (version 1) holds `accounts`, `categories` (with optional `parentId`), `transactions`, `recurring`, `periodBudgets`, `setAside` (expenses put aside but not paid), `plan` (monthly A/B plan) and `currency`.
 
 - Transaction types: `expense`, `income`, `transfer` (between own accounts, never counted as spending) and `adjustment` (matches an account to its real balance, kept out of stats; may be negative).
 - Dates are local `YYYY-MM-DD` strings and are compared as strings.
@@ -93,7 +93,7 @@ Period budgets (a date range with lines, usually following the live balance) and
 ## Things to keep in mind when changing code
 
 - Change the stored shape only together with `validate()` in `io.ts`, because it is also the migration path for old data and imports.
-- Any new id-bearing collection has to be added to `COLLECTIONS` in `sync.ts` (today: accounts, categories, transactions, recurring, periodBudgets), or it won't sync.
+- Any new id-bearing collection has to be added to `COLLECTIONS` in `sync.ts` (today: accounts, categories, transactions, recurring, periodBudgets, setAside), or it won't sync, and to `MERGED` and `validate()` in `io.ts`, or backups lose it.
 - Keep repeating-entry ids deterministic, or synced devices will post duplicates.
 - Don't move the sheet slide-in back to Framer Motion springs, and don't restore body `overflow` per sheet: the comments in `ui.tsx` explain both choices.
 - Touch screens get lighter effects (no backdrop blur or 3D tilt under `pointer: coarse`) for performance.

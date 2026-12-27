@@ -5,11 +5,12 @@ import { useUI } from '../lib/ui-context'
 import { dailySpend, inRange, lineSpending, totals } from '../lib/calc'
 import { activePeriod, periodStats } from '../lib/period'
 import { addDays, diffDays, fmtShort, monthEnd, monthStart, today } from '../lib/dates'
-import { money, pct } from '../lib/format'
+import { money, pct, plural } from '../lib/format'
 import type { PeriodBudget } from '../lib/types'
 import { Bar, Empty, Press, Ring, ringLabel, Segmented, Tile } from '../components/ui'
 import { DayBars } from '../components/charts'
 import { MonthSwitch } from '../components/MonthSwitch'
+import { LeftInHand } from './budget/LeftInHand'
 import { PeriodEditor } from './budget/PeriodEditor'
 import { PlanEditor } from './budget/PlanEditor'
 
@@ -34,8 +35,11 @@ export function Budget() {
 
   return (
     <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-      {/* period budget */}
       <div className="space-y-3">
+        <h2 className="figure text-xl">What's left in hand</h2>
+        <LeftInHand />
+
+        {/* period budget */}
         <div className="flex items-center justify-between">
           <h2 className="figure text-xl">Budget until payday</h2>
           <Press onClick={() => setEditP(null)} className="liquid flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold">
@@ -47,17 +51,24 @@ export function Budget() {
             <Tile liquid onClick={() => setEditP(period)}>
               <div className="flex items-center gap-3 sm:gap-4">
                 <Ring
-                  value={ps.total ? Math.max(0, ps.remaining) / ps.total : 0}
+                  value={ps.total > 0 ? Math.max(0, ps.remaining) / ps.total : 0}
                   time={ps.state === 'live' && ps.span > 0 ? ps.daysLeft / ps.span : undefined}
                   size={120}
                   stroke={12}
                   className="h-[104px] w-[104px] sm:h-[120px] sm:w-[120px]"
                   label={ringLabel(ps)}
                 >
-                  <div>
-                    <div className="figure whitespace-nowrap text-[clamp(.95rem,4.4vw,1.25rem)]">{money(ps.remaining)}</div>
-                    <div className="text-xs text-muted">left</div>
-                  </div>
+                  {ps.live ? (
+                    <div>
+                      <div className="figure text-xl leading-tight">{ps.daysLeft}</div>
+                      <div className="text-xs text-muted">{ps.daysLeft === 1 ? 'day left' : 'days left'}</div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="figure whitespace-nowrap text-[clamp(.95rem,4.4vw,1.25rem)]">{money(ps.remaining)}</div>
+                      <div className="text-xs text-muted">left</div>
+                    </div>
+                  )}
                 </Ring>
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-center gap-2">
@@ -65,22 +76,25 @@ export function Budget() {
                     <Pencil size={12} className="text-white/40" />
                   </div>
                   <div className="text-xs text-muted">
-                    {fmtShort(period.start)} to {fmtShort(period.end)} · {ps.state === 'live' ? `${ps.daysLeft} days left` : ps.state}
+                    {fmtShort(period.start)} to {fmtShort(period.end)}
+                    {!ps.live && ` · ${ps.state === 'live' ? `${plural(ps.daysLeft, 'day', 'days')} left` : ps.state}`}
                   </div>
-                  <div className="text-sm">
-                    Spent <span className="figure">{money(ps.spent)}</span> of {money(ps.total)}
-                  </div>
-                  {ps.live && <div className="text-xs text-muted">Follows what you have left · minimum emergency {money(ps.buffer)}</div>}
                   {ps.state === 'live' && (
                     <div className="rounded-xl bg-white/8 px-2.5 py-1.5 text-xs">
-                      <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.todayAllowance))}</span> a day for everyday spending
-                      {ps.reserved > 0 && <span className="text-muted"> ({money(ps.reserved)} kept for bills)</span>}
+                      You can spend <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.todayAllowance))}</span> a day
+                      {ps.live && <span className="block text-muted">Free money shared over the days left</span>}
                     </div>
                   )}
+                  <div className="text-xs text-muted">
+                    Spent so far: <span className="figure text-white/85">{money(ps.spent)}</span>
+                    {!ps.live && ` of ${money(ps.total)}`}
+                  </div>
                 </div>
               </div>
             </Tile>
             <Tile delay={0.05}>
+              <div className="tile-label">Your budget, part by part</div>
+              <p className="mb-4 mt-1 text-xs text-faint">Spent so far / the most to spend{ps.state === 'live' ? ` until ${fmtShort(period.end)}` : ''}</p>
               <div className="space-y-3.5">
                 {ps.lines.map((l) => {
                   const s = ps.perLine.get(l.id) ?? 0
@@ -140,6 +154,7 @@ export function Budget() {
             <Pencil size={13} /> Edit
           </Press>
         </div>
+        <p className="text-xs text-faint">How you'd like to split a full month's salary. It's a guide and doesn't change what's left in hand.</p>
         <div className="flex flex-wrap items-center gap-2">
           <MonthSwitch value={m} onChange={setFocusMonth} />
           <Segmented

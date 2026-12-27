@@ -51,5 +51,6 @@ export const emptyData = (): AppData => ({
   transactions: [],
   recurring: [],
   periodBudgets: [],
+  setAside: [],
   plan: structuredClone(DEFAULT_PLAN),
 })

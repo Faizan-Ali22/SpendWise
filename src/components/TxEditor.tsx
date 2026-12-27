@@ -7,12 +7,13 @@ import { nowTime, today } from '../lib/dates'
 import { money, uid } from '../lib/format'
 import { balances, noteMemory } from '../lib/calc'
 import { activePeriod, bufferOf, DEFAULT_BUFFER } from '../lib/period'
+import type { Prefill } from '../lib/ui-context'
 import { Press, Segmented, Sheet, springy } from './ui'
 import { NewCategorySheet } from './NewCategorySheet'
 
 type Editable = Exclude<TxType, 'adjustment'>
 
-export function TxEditor({ open, onClose, initial, defaultType = 'expense', initialDate }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable; initialDate?: string }) {
+export function TxEditor({ open, onClose, initial, defaultType = 'expense', initialDate, prefill }: { open: boolean; onClose: () => void; initial?: Transaction | null; defaultType?: Editable; initialDate?: string; prefill?: Prefill }) {
   const data = useData()
   const { saveTx, deleteTx, toast } = useActions()
   const isAdj = initial?.type === 'adjustment'
@@ -51,20 +52,23 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
   useEffect(() => {
     if (!open) return
     const t = initial
+    // a planned expense you paid before: start from the category and account you used last time
+    const past = !t && prefill ? memory.find((m) => m.tx.type === 'expense' && m.tx.note.trim().toLowerCase() === prefill.note.trim().toLowerCase())?.tx : undefined
+    const catId = t?.categoryId ?? (past?.categoryId && idx.has(past.categoryId) ? past.categoryId : undefined)
     setType(t?.type ?? defaultType)
-    setAmt(t ? String(t.amount) : '')
-    setCat(t?.categoryId)
-    setParent(t?.categoryId ? (idx.get(t.categoryId)?.parentId ?? t.categoryId) : undefined)
-    setAcc(t?.accountId ?? accounts.find((a) => a.spendable)?.id ?? accounts[0]?.id ?? '')
+    setAmt(t ? String(t.amount) : prefill ? String(prefill.amount) : '')
+    setCat(catId)
+    setParent(catId ? (idx.get(catId)?.parentId ?? catId) : undefined)
+    setAcc(t?.accountId ?? accounts.find((a) => a.id === past?.accountId)?.id ?? accounts.find((a) => a.spendable)?.id ?? accounts[0]?.id ?? '')
     setToAcc(t?.toAccountId ?? accounts.find((a) => !a.spendable)?.id ?? '')
     setDate(t?.date ?? initialDate ?? today())
     setTime(t?.time ?? nowTime())
     setShowWhen(false)
     setTyping(false)
     setNewCat(false)
-    setNote(t?.note ?? '')
+    setNote(t?.note ?? prefill?.note ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initial, initialDate])
+  }, [open, initial, initialDate, prefill])
 
   const kind = type === 'income' ? 'income' : 'expense'
   // How often each category was used, and the sub-category picked last under each parent
@@ -156,6 +160,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       categoryId: type === 'transfer' || isAdj ? undefined : cat,
       toAccountId: type === 'transfer' ? toAcc : undefined,
       recurringId: initial?.recurringId,
+      planned: type === 'expense' && (initial ? initial.planned : !!prefill) ? true : undefined,
       createdAt: initial?.createdAt ?? Date.now(),
     }
     if (!lowWarn) {
@@ -170,6 +175,7 @@ export function TxEditor({ open, onClose, initial, defaultType = 'expense', init
       }
     }
     saveTx(t)
+    if (t.planned && !initial) prefill?.onSaved()
     toast(initial ? 'Saved' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} added: ${money(t.amount)}`)
     onClose()
   }

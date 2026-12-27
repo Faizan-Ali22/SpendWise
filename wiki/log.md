@@ -84,3 +84,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-24] update | Android app and Update banner
 - [architecture-overview](pages/architecture-overview.md): `.github/workflows/apk.yml` builds an Android app that opens the live site. A new version now shows an Update banner, in the app and in the browser.
 - Backups and CSVs go through `src/lib/save-file.ts`, which opens the share sheet in the Android app. A closed share sheet no longer counts as a backup.
+
+## [2026-12-27] update | Left in hand on the Budget tab
+- [budgets](pages/budgets.md): new set-aside list and the sum money now - set aside = left in hand - emergency = free to spend, on Faizan's ask. The daily allowance now leaves out set-aside money and repeating expenses due before the budget ends.
+- [ui-rules](pages/ui-rules.md): one visible sum on Budget. The budget tile shows days left, the daily amount and what was spent.
+- `setAside` added to sync, backups and import; older data opens with an empty list.

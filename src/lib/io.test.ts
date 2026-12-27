@@ -14,6 +14,14 @@ describe('validate', () => {
     expect(d.accounts.length).toBeGreaterThan(0)
     expect(d.recurring).toEqual([])
   })
+
+  it('opens data saved before the set-aside list, and keeps the list when it is there', () => {
+    const { setAside: _none, ...old } = data({ transactions: [tx({ id: 'a' })] })
+    expect(validate(old).setAside).toEqual([])
+    const item = { id: 's', label: 'Shoes', amount: 3000, createdAt: 1 }
+    expect(validate(JSON.parse(JSON.stringify(data({ setAside: [item] })))).setAside).toEqual([item])
+    expect(validate({ ...old, setAside: [null, { id: 'x' }, item] }).setAside).toEqual([item])
+  })
 })
 
 describe('mergeBackup', () => {
@@ -28,6 +36,11 @@ describe('mergeBackup', () => {
       ['old', 100],
     ])
     expect(added).toBe(1)
+  })
+
+  it('adds set-aside expenses this device does not have', () => {
+    const item = { id: 's', label: 'Shoes', amount: 3000, createdAt: 1 }
+    expect(mergeBackup(here, data({ setAside: [item] })).data.setAside).toEqual([item])
   })
 
   it('never removes anything, so sync has no deletions to send', () => {
