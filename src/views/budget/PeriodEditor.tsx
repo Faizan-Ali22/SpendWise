@@ -57,7 +57,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
                 />
               </label>
               <p className="text-xs leading-relaxed text-faint">
-                Money you never go below. The budget is everything you own minus this, and it updates by itself whenever you add an entry or change a balance. You get a warning before an entry takes you under it. Bills and what you set aside stay kept. The other lines grow or shrink in the same proportion as the amounts you set, unless you tick Keep this amount.
+                Money you never go below. The budget is everything you own minus this, and it updates by itself whenever you add an entry or change a balance. You get a warning before an entry takes you under it. Bills stay kept aside. The other lines grow or shrink in the same proportion as the amounts you set, unless you tick Keep this amount.
               </p>
               {runningNow && (
                 <div className="flex justify-between rounded-xl bg-white/6 px-3 py-2 text-sm">

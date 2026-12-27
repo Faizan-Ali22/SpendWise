@@ -5,14 +5,15 @@ import { useUI } from '../lib/ui-context'
 import { dailySpend, inRange, lineSpending, totals } from '../lib/calc'
 import { activePeriod, periodStats } from '../lib/period'
 import { addDays, diffDays, fmtShort, monthEnd, monthStart, today } from '../lib/dates'
-import { money, pct, plural } from '../lib/format'
+import { money, plural } from '../lib/format'
 import type { PeriodBudget } from '../lib/types'
 import { Bar, Empty, Press, Ring, ringLabel, Segmented, Tile } from '../components/ui'
 import { DayBars } from '../components/charts'
 import { MonthSwitch } from '../components/MonthSwitch'
-import { LeftInHand } from './budget/LeftInHand'
 import { PeriodEditor } from './budget/PeriodEditor'
 import { PlanEditor } from './budget/PlanEditor'
+import { PlanSum } from './budget/PlanSum'
+import { SetAsideList } from './budget/SetAsideList'
 
 export function Budget() {
   const data = useData()
@@ -31,14 +32,10 @@ export function Budget() {
   const mt = totals(monthTx)
   const spendLines = plan.lines.filter((l) => !l.savings).map((l) => ({ id: l.id, label: l.label, categoryIds: l.categoryIds, catchAll: l.catchAll, amount: l[key] }))
   const planSpent = lineSpending(spendLines, monthTx, data.categories)
-  const planTotal = plan.lines.reduce((s, l) => s + l[key], 0)
 
   return (
     <div className="grid gap-3 md:grid-cols-2 md:gap-4">
       <div className="space-y-3">
-        <h2 className="figure text-xl">What's left in hand</h2>
-        <LeftInHand />
-
         {/* period budget */}
         <div className="flex items-center justify-between">
           <h2 className="figure text-xl">Budget until payday</h2>
@@ -82,7 +79,10 @@ export function Budget() {
                   {ps.state === 'live' && (
                     <div className="rounded-xl bg-white/8 px-2.5 py-1.5 text-xs">
                       You can spend <span className="figure text-base text-cyan-200">{money(Math.max(0, ps.todayAllowance))}</span> a day
-                      {ps.live && <span className="block text-muted">Free money shared over the days left</span>}
+                      {ps.live && <span className="block text-muted">
+                        What you have now, minus {money(ps.buffer)} emergency
+                        {ps.kept > 0 && ` and ${money(ps.kept)} kept for what's still to pay`}, over the days left
+                      </span>}
                     </div>
                   )}
                   <div className="text-xs text-muted">
@@ -127,6 +127,7 @@ export function Budget() {
             <Empty>No budget yet. Tap New to set one until your next payday.</Empty>
           </Tile>
         )}
+        <SetAsideList />
         {others.length > 0 && (
           <div className="space-y-2">
             {others.map((p) => {
@@ -154,7 +155,7 @@ export function Budget() {
             <Pencil size={13} /> Edit
           </Press>
         </div>
-        <p className="text-xs text-faint">How you'd like to split a full month's salary. It's a guide and doesn't change what's left in hand.</p>
+        <p className="text-xs text-faint">Your salary, minus the expenses you set aside, is what you're left with in hand.</p>
         <div className="flex flex-wrap items-center gap-2">
           <MonthSwitch value={m} onChange={setFocusMonth} />
           <Segmented
@@ -169,47 +170,7 @@ export function Budget() {
           />
         </div>
         <Tile delay={0.05}>
-          <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-            <div>
-              <div className="tile-label">Salary</div>
-              <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)]">{money(plan.salary)}</div>
-            </div>
-            <div>
-              <div className="tile-label">Planned</div>
-              <div className={`figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)] ${planTotal > plan.salary ? 'text-rose-300' : ''}`}>{money(planTotal)}</div>
-            </div>
-            <div>
-              <div className="tile-label">Spent</div>
-              <div className="figure mt-1 whitespace-nowrap text-[clamp(.8rem,3.8vw,1.125rem)]">{money(mt.expense)}</div>
-            </div>
-          </div>
-          {plan.salary === 0 && planTotal === 0 ? (
-            <Empty>Tap Edit to enter your salary and plan.</Empty>
-          ) : (
-            <div className="space-y-3.5">
-              {plan.lines.map((l) => {
-                const target = l[key]
-                const s = l.savings ? Math.max(0, mt.net) : planSpent.get(l.id) ?? 0
-                return (
-                  <div key={l.id}>
-                    <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate">
-                        {l.savings ? '🏦 ' : ''}
-                        {l.label}
-                        <span className="ml-1.5 text-xs text-faint">{plan.salary ? pct(target / plan.salary) : ''}</span>
-                      </span>
-                      <span className="shrink-0">
-                        <span className="figure">{money(s)}</span>
-                        <span className="text-faint"> / {money(target)}</span>
-                      </span>
-                    </div>
-                    <Bar value={target ? s / target : s > 0 ? 2 : 0} color={l.savings ? 'linear-gradient(90deg,#34d399,#22d3ee)' : undefined} />
-                  </div>
-                )
-              })}
-            </div>
-          )}
-          <p className="mt-4 text-xs text-faint">Savings shows what's left this month (income minus spending). Transfers and adjustments are left out.</p>
+          <PlanSum plan={plan} spent={planSpent} spentTotal={mt.expense} onEdit={() => setPlanOpen(true)} />
         </Tile>
       </div>
 

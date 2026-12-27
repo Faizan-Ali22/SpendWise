@@ -14,7 +14,7 @@ export function activePeriod(data: AppData): PeriodBudget | undefined {
 export const followsBalance = (p: PeriodBudget) => !p.fixedTotal
 export const bufferOf = (p: PeriodBudget) => (typeof p.buffer === 'number' && p.buffer >= 0 ? p.buffer : DEFAULT_BUFFER)
 
-/** everything on your own set-aside list */
+/** expenses still on the old set-aside list */
 export const setAsideSum = (data: AppData) => data.setAside.reduce((s, x) => s + x.amount, 0)
 
 /** true when a fixed bill in the budget already keeps money for this category */
@@ -84,50 +84,19 @@ export function periodStats(p: PeriodBudget, data: AppData) {
   const todayFlexSpent = flexSpent - flexSpentBefore
   // Money already spoken for isn't for everyday spending. What was paid from it today still counts here,
   // so paying a set-aside expense doesn't raise today's amount (from tomorrow it's in flexSpentBefore).
+  const coming = eff.live ? setAsideSum(data) + comingRepeats(p, data).reduce((s, x) => s + x.r.amount, 0) : 0
   const planned = (() => {
     if (!eff.live) return 0
     const covered = coveredByBill(p, data)
     const paidToday = txs.filter((x) => x.type === 'expense' && x.date === t && (x.planned || x.recurringId) && !covered(x.categoryId))
-    return setAsideSum(data) + comingRepeats(p, data).reduce((s, x) => s + x.r.amount, 0) + paidToday.reduce((s, x) => s + x.amount, 0)
+    return coming + paidToday.reduce((s, x) => s + x.amount, 0)
   })()
   const todayAllowance = state === 'live' ? (flexTotal - flexSpentBefore - planned) / daysLeft : 0
   const perDay = daysLeft > 0 ? (remaining - reserved) / daysLeft : 0
   return {
+    /** money in a balance-following budget that is already spoken for: unpaid bills, coming repeats, the old set-aside list */
+    kept: reserved + coming,
     total, spent, remaining, reserved, perLine, span, daysLeft, perDay, todaySpent, todayFlexSpent, todayAllowance, state, txs,
     lines, live: eff.live, owned: eff.owned, buffer: bufferOf(p),
   }
-}
-
-export interface HandItem {
-  id: string
-  label: string
-  amount: number
-  /** bill = unpaid part of a fixed bill in the budget, repeat = repeating expense to come, own = you added it */
-  from: 'bill' | 'repeat' | 'own'
-  date?: string
-}
-
-/**
- * The sum at the top of the Budget tab:
- * money now - everything set aside = left in hand; left in hand - minimum emergency = free to spend.
- * Each expense is taken out once: a paid bill or posted repeat has already left the balance, so it drops off the list.
- */
-export function handStats(data: AppData) {
-  const t = today()
-  const period = activePeriod(data)
-  const now = balances(data).total
-  const items: HandItem[] = []
-  if (period && period.start <= t && period.end >= t) {
-    const ps = periodStats(period, data)
-    for (const l of ps.lines) {
-      const due = l.fixed ? l.amount - (ps.perLine.get(l.id) ?? 0) : 0
-      if (due > 0) items.push({ id: l.id, label: l.label, amount: due, from: 'bill' })
-    }
-    for (const { r, date } of comingRepeats(period, data)) items.push({ id: `${r.id}-${date}`, label: r.note, amount: r.amount, from: 'repeat', date })
-  }
-  for (const x of data.setAside) items.push({ id: x.id, label: x.label, amount: x.amount, from: 'own' })
-  const aside = items.reduce((s, x) => s + x.amount, 0)
-  const emergency = period ? bufferOf(period) : DEFAULT_BUFFER
-  const left = now - aside
-  return { now, items, aside, left, emergency, free: left - emergency }
 }
