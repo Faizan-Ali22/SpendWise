@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balances, byCategory, sliceEntries, totals } from './calc'
+import { balances, byCategory, planSum, sliceEntries, totals } from './calc'
 import { data, tx } from '../test/fixtures'
 
 describe('balances', () => {
@@ -83,5 +83,29 @@ describe('sliceEntries', () => {
       const days = sliceEntries(txs, cats, 'expense', s.id)
       expect(days[days.length - 1].running).toBe(s.value)
     }
+  })
+})
+
+describe('planSum', () => {
+  // made-up numbers only
+  const plan = {
+    salary: 60000,
+    active: 'a' as const,
+    nameA: 'A',
+    nameB: 'B',
+    lines: [
+      { id: 'x', label: 'Family', categoryIds: [], a: 25000, b: 10000 },
+      { id: 'y', label: 'Food', categoryIds: [], a: 15000, b: 15000 },
+      { id: 's', label: 'Savings', categoryIds: [], savings: true, a: 5000, b: 5000 },
+    ],
+  }
+
+  it('is salary minus planned expenses, with the savings goal taken off after', () => {
+    expect(planSum(plan)).toMatchObject({ aside: 40000, left: 20000, savings: 5000, afterSavings: 15000 })
+    expect(planSum({ ...plan, active: 'b' }).left).toBe(35000)
+  })
+
+  it('leaves out an unticked expense', () => {
+    expect(planSum({ ...plan, lines: plan.lines.map((l) => (l.id === 'x' ? { ...l, skip: true } : l)) }).left).toBe(45000)
   })
 })

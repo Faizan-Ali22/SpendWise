@@ -23,12 +23,11 @@ The words SpendWise uses for money, budgets and sync, as the code and the screen
 - **Fixed bill** (`fixed`): a line reserved up front, such as rent. It isn't part of the daily allowance.
 - **Keep** (`keep`): in a budget that follows the balance, a line that stays at its set amount instead of growing or shrinking with the balance.
 - **Follows the balance** (default; `fixedTotal` unset): the budget's total is what you own now, plus what you already spent in the period, minus the minimum emergency. Lines that aren't fixed or kept share it in proportion to their set amounts. **Fixed total** (`fixedTotal: true`) uses the line amounts as set.
-- **Set-aside expense** (`SetAside`): money you put aside on the Budget tab for something you haven't paid yet. Not an entry, so it never counts as spent. Tapping **Paid** starts an entry from it, and saving that entry takes it off the list.
-- **Left in hand** (`handStats`): what you own now minus everything set aside: unpaid fixed bills, repeating expenses due before the budget ends, and set-aside expenses. The minimum emergency is still in it.
-- **Free to spend**: left in hand minus the minimum emergency.
+- **Set-aside list** (`SetAside`): expenses put aside on the Budget tab on 28 December 2026, before that moved into the monthly plan. Shown under the period budget only while some are left; the daily allowance keeps money for them.
 - **Minimum emergency** (`buffer`, default 500): money a balance-based budget leaves out, and the amount Home warns you about when your total drops under it.
-- **Daily allowance** (`todayAllowance`): what you can spend today. It is free to spend shared over the days left, set at the start of the day, so spending today doesn't change it.
+- **Daily allowance** (`todayAllowance`): what you can spend today. In a budget that follows the balance it leaves out unpaid bills, repeating expenses due before the budget ends and the set-aside list. Set at the start of the day, so spending today doesn't change it.
 - **Monthly plan** (`MonthlyPlan`): a salary split into lines with two versions, **Plan A** and **Plan B** (names can be changed), one of them active. **Savings lines** are targets, not spending.
+- **Left in hand** (`planSum`): the monthly plan's salary minus its ticked expenses, using planned amounts. The savings goal comes off after it. An unticked line (`PlanLine.skip`) isn't set aside.
 
 ## Sync and safety
 

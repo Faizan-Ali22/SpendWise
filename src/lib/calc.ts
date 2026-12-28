@@ -1,4 +1,4 @@
-import type { AppData, BudgetLine, Category, Transaction } from './types'
+import type { AppData, BudgetLine, Category, MonthlyPlan, Transaction } from './types'
 
 export const catIndex = (cats: Category[]) => new Map(cats.map((c) => [c.id, c]))
 
@@ -158,4 +158,17 @@ export function sliceEntries(txs: Transaction[], cats: Category[], kind: 'expens
     } else out.push({ date: t.date, total: t.amount, running, items: [t] })
   }
   return out
+}
+
+/**
+ * The monthly plan as a sum: salary - ticked expenses = left in hand; left in hand - savings goal = after savings.
+ * Planned amounts of the active plan only: what was really spent doesn't change it.
+ */
+export function planSum(plan: MonthlyPlan) {
+  const amount = (l: MonthlyPlan['lines'][number]) => l[plan.active]
+  const lines = plan.lines.filter((l) => !l.savings).map((l) => ({ id: l.id, label: l.label, amount: amount(l), on: !l.skip }))
+  const aside = lines.reduce((s, l) => s + (l.on ? l.amount : 0), 0)
+  const savings = plan.lines.filter((l) => l.savings).reduce((s, l) => s + amount(l), 0)
+  const left = plan.salary - aside
+  return { lines, aside, left, savings, afterSavings: left - savings }
 }

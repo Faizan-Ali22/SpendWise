@@ -1,28 +1,19 @@
 ---
 title: Budgets
 category: systems
-summary: The left-in-hand sum and set-aside list, period budgets (until payday), lines, balance-following totals, the daily allowance, and the monthly A/B plan.
+summary: Period budgets (until payday), lines, balance-following totals, the daily allowance, and the monthly A/B plan.
 sources:
   - src/lib/period.ts, src/lib/calc.ts, src/views/Budget.tsx (2026-12-16)
-  - src/lib/period.ts, src/views/budget/LeftInHand.tsx (2026-12-27)
+  - src/lib/period.ts, src/lib/calc.ts, src/views/budget/PlanSum.tsx (2026-12-28)
 related:
   - architecture-overview
   - repeating-entries
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Budgets
 
 SpendWise has two kinds of budget, both on the Budget tab. The words used here are defined in [GLOSSARY.md](../../GLOSSARY.md).
-
-## Left in hand (`handStats()` in `src/lib/period.ts`)
-
-The first thing on the tab is a sum: money you have now, minus everything set aside, equals **left in hand**; minus the minimum emergency equals **free to spend**. Faizan asked for it on 2026-12-27 because the old screen showed several "left" figures and never how they came about.
-
-- Set aside, each once: the unpaid part of fixed bills, repeating expenses due before the budget ends (`comingRepeats()`, skipping those a fixed bill covers), and his own list (`AppData.setAside`). The first two need a budget running today; his own list works without one.
-- A set-aside expense is not an entry. **Paid** opens New entry filled in with it; saving marks the entry `planned` and takes the item off the list, so what's left in hand doesn't move.
-- In a budget that follows the balance, the daily allowance leaves out set-aside money and coming repeats. `planned` entries and repeats paid today still count as set aside until tomorrow, so paying one doesn't raise today's amount. Deleting an item instead of tapping Paid, after logging it by hand, does raise it for that day.
-- His own list is also taken out before the lines share the rest. A budget with a fixed total isn't changed by any of this.
 
 ## Period budgets (`src/lib/period.ts`)
 
@@ -33,18 +24,26 @@ The first thing on the tab is a sum: money you have now, minus everything set as
 - Lines cover categories; a parent category covers its subcategories. Each expense counts toward the first line that covers its category, or the catch-all line if none does (`lineSpending()` in `src/lib/calc.ts`). Transfers, income and adjustments never count.
 - Fixed bills are reserved up front: what is left on them (`reserved`) is taken out before the per-day amount, and they're not part of the daily allowance.
 - Home warns when your total drops under the minimum emergency, and the entry editor asks before saving an expense that would take you under it.
-- Repeating entries that haven't been added yet show as planned on the Activity calendar and day sheets (`scheduledIn()`); they count as spent only once added, though the left-in-hand sum and the daily allowance already keep money for them.
+- Repeating entries that haven't been added yet show as planned on the Activity calendar and day sheets (`scheduledIn()`); they count as spent only once added, though the daily allowance already keeps money for them.
 
 ## Monthly plan
 
-`MonthlyPlan` splits a salary into lines with two sets of amounts, Plan A and Plan B, one of them active. Savings lines are targets, not spending. The Budget tab compares each line with what was spent in the chosen month.
+`MonthlyPlan` splits a salary into lines with two sets of amounts, Plan A and Plan B, one of them active. The Budget tab shows it as one sum (`planSum()` in `src/lib/calc.ts`, drawn by `src/views/budget/PlanSum.tsx`): salary, minus each ticked expense, equals **left in hand**; the savings goal comes off after that. Faizan asked for this on 2026-12-28 because he couldn't tell what the plan left him with.
+
+- The sum uses planned amounts only. Under each expense, a small line and bar compare it with what was spent in the chosen month.
+- Unticking an expense (`PlanLine.skip`) takes it out of the sum, in both plans, and is saved with the plan.
+- The plan and the period budget are separate: the plan is about a month's salary, the period budget about the money you have now.
+
+## The old set-aside list
+
+PR #46 put a left-in-hand sum and a set-aside list at the top of the tab. Faizan meant the monthly plan, so the sum moved there. `AppData.setAside` stays so nothing already on the list is lost: `src/views/budget/SetAsideList.tsx` shows it only while it has items, with Paid (opens New entry filled in; the saved entry is marked `planned`) and remove. In a budget that follows the balance, the daily allowance leaves out that list and repeating expenses due before the budget ends (`comingRepeats()`), as well as unpaid bills.
 
 ## Where the code is
 
 | File | What it does |
 |---|---|
-| `src/lib/period.ts` | `handStats`, `comingRepeats`, `activePeriod`, `effectiveLines` (balance-following amounts), `periodStats` (spent, left, per day, today's allowance). |
-| `src/lib/calc.ts` | `lineSpending`, `balances`, totals. |
+| `src/lib/period.ts` | `comingRepeats`, `activePeriod`, `effectiveLines` (balance-following amounts), `periodStats` (spent, left, per day, today's allowance). |
+| `src/lib/calc.ts` | `lineSpending`, `balances`, `planSum`, totals. |
 | `src/views/Budget.tsx` | The tab. Editors in `src/views/budget/`. |
 
 Tests: `src/lib/period.test.ts`, `src/lib/calc.test.ts`.

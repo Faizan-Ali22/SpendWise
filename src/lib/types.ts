@@ -100,6 +100,8 @@ export interface PlanLine {
   catchAll?: boolean
   /** savings target lines are not spending */
   savings?: boolean
+  /** unticked in the plan: not set aside, so it isn't taken off the salary */
+  skip?: boolean
   a: number
   b: number
 }
