@@ -1,17 +1,18 @@
 ---
 title: UI rules
 category: architecture
-summary: Rules every screen follows (one daily amount, 44 px taps, 12 px text, errors beside the button, one alert, keyboard support) and where each lives in code.
+summary: Rules every screen follows (one daily amount, 44 px taps, 12 px text, errors beside the button, one alert, glass depths, keyboard support) and where each lives in code.
 sources:
   - src/views/Budget.tsx, src/views/budget/PlanSum.tsx (2026-12-28)
   - src/views/Stats.tsx, src/components/SliceEntries.tsx (2026-12-20)
+  - src/index.css, src/components/ui.tsx, src/App.tsx (2026-12-31)
   - src/index.css, src/components/ui.tsx, src/views/Home.tsx, src/components/TxEditor.tsx (2026-12-16)
   - docs/adr/0006-ui-rules-for-small-screens.md (2026-12-16)
 related:
   - architecture-overview
   - budgets
   - decisions
-updated: 2026-12-28
+updated: 2026-12-31
 ---
 
 # UI rules
@@ -31,6 +32,20 @@ SpendWise is used mostly on a phone, in one hand. These rules came out of the De
 - **Text:** at least 12 px (`text-xs`). The tab labels in the dock are the one exception, at 11 px.
 - **Dock:** five tabs and the add button (Home, Activity, add, Stats, Budget, Invest). Settings is the 44 px gear at the top right, so the dock fits a 320 px screen ([decision 0007](../../docs/adr/0007-invest-tab-and-settings-gear.md)).
 - `--faint` text in `src/index.css` is 0.58 white, not lower, so it stays readable on the glass. `.tile-label` is 12 px.
+
+## Glass and light
+
+Five depths, back to front. All of it is in `src/index.css`; asked for by Faizan on 2026-12-31.
+
+1. **Ambient light:** `Background` in `src/components/ui.tsx`. Three soft lights every tab shares, plus one layer per tab (`.ambient-home` and so on). A tab's light fades in and settles once, then stops. On phones nothing in the background keeps moving; cards slide over a still light as you scroll.
+2. **Cards:** `.glass`. A clear tint, a lit top edge, and a second pane showing 7 px under the card, drawn with `--under-pane` (a box shadow). Leave at least 8 px between stacked cards so it isn't covered.
+3. **Panes in a card or sheet:** `.pane`, for a row or box grouped inside one. Don't use a bare `bg-white/[.04]` box.
+4. **Floating controls:** `.liquid`, plus `.floating` for the dock and toasts, which have a darker lens so their text stays readable.
+5. **Sheets:** `.glass.sheet`. Solid, with their own light painted in, so the screen behind never shows through.
+
+- **No blur on cards on phones.** The light behind them is already soft, so a clear tint looks frosted and scrolling stays smooth. Only the dock, toasts and gear blur.
+- **Text stays at 4.5:1 or better** for `--faint` on a card, and `--muted` on a pane or the bare background, at the brightest point of every tab's light. Making a light or the card tint brighter lowers this, so work it out again after a change.
+- `prefers-reduced-motion` stops the settling, and `prefers-reduced-transparency` makes cards and the dock solid.
 
 ## Messages
 

@@ -2,6 +2,7 @@ import { AnimatePresence, MotionContext, useIsPresent, m as motion, useMotionVal
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import type { Tab } from '../lib/ui-context'
 
 export const springy = { type: 'spring', stiffness: 520, damping: 26, mass: 0.7 } as const
 export const soft = { type: 'spring', stiffness: 260, damping: 28 } as const
@@ -330,12 +331,16 @@ export function Bar({ value, color, className = '' }: { value: number; color?: s
   )
 }
 
-export function Background() {
+/** the ambient light behind the glass: a base that every tab shares, plus the open tab's own light */
+export function Background({ tab }: { tab: Tab }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div className="blob" style={{ width: '55vmax', height: '55vmax', left: '-15vmax', top: '-20vmax', background: 'radial-gradient(circle,#1d4ed8,transparent 65%)', animation: 'drift1 22s ease-in-out infinite' }} />
       <div className="blob" style={{ width: '45vmax', height: '45vmax', right: '-15vmax', top: '15vh', background: 'radial-gradient(circle,#0891b2,transparent 65%)', animation: 'drift2 26s ease-in-out infinite' }} />
       <div className="blob" style={{ width: '40vmax', height: '40vmax', left: '20vw', bottom: '-20vmax', background: 'radial-gradient(circle,#0d9488,transparent 65%)', opacity: 0.35, animation: 'drift3 30s ease-in-out infinite' }} />
+      <AnimatePresence initial={false}>
+        <motion.div key={tab} className={`ambient ambient-${tab}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} />
+      </AnimatePresence>
       <div className="noise" />
     </div>
   )

@@ -7,7 +7,7 @@ Categories: Architecture, Systems, Key files, Known bugs, Decisions.
 ## Architecture
 
 - [Architecture overview](pages/architecture-overview.md): stack, `src/` layout, data model, storage, sync, budgets, pop-ups, and rules to keep when changing code.
-- [UI rules](pages/ui-rules.md): one daily amount, 44 px taps, 12 px text, errors beside the button, one alert at a time, keyboard support.
+- [UI rules](pages/ui-rules.md): one daily amount, 44 px taps, 12 px text, errors beside the button, one alert at a time, glass depths and ambient light, keyboard support.
 
 ## Systems
 

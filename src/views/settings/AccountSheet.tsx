@@ -29,7 +29,7 @@ export function AccountSheet({ acc, onClose }: { acc: Account | null; onClose: (
             <button key={c} type="button" onClick={() => setA({ ...a, color: c })} className="h-8 w-8 rounded-full" style={{ background: c, outline: a.color === c ? '2px solid white' : 'none', outlineOffset: 2 }} aria-label={c} />
           ))}
         </div>
-        <label className="flex items-center justify-between rounded-2xl bg-white/[.04] px-4 py-3 text-sm">
+        <label className="flex items-center justify-between pane rounded-2xl px-4 py-3 text-sm">
           <span>
             Count as spendable
             <span className="block text-xs text-muted">Turn off for savings you keep aside</span>
@@ -37,7 +37,7 @@ export function AccountSheet({ acc, onClose }: { acc: Account | null; onClose: (
           <input type="checkbox" checked={a.spendable} onChange={(e) => setA({ ...a, spendable: e.target.checked })} className="h-5 w-5" />
         </label>
         {acc && (
-          <div className="rounded-2xl bg-white/[.04] p-3">
+          <div className="pane rounded-2xl p-3">
             <div className="mb-2 text-sm">
               Balance in SpendWise: <span className="figure">{money(bal)}</span>
             </div>

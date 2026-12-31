@@ -40,7 +40,7 @@ function Toasts() {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -20, opacity: 0, scale: 0.9 }}
             transition={springy}
-            className="liquid pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-[#0c1824]/70 py-2.5 pl-4 pr-2 text-sm"
+            className="liquid floating pointer-events-auto flex max-w-md items-center gap-3 rounded-full py-2.5 pl-4 pr-2 text-sm"
           >
             <span className="flex-1">{t.text}</span>
             {t.undo ? (
@@ -99,7 +99,7 @@ function Shell() {
 
   return (
     <UICtx.Provider value={ui}>
-      <Background />
+      <Background tab={tab} />
       <Toasts />
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-36 pt-[max(1.25rem,env(safe-area-inset-top))] md:px-8">
         <header className="mb-5 flex items-center justify-between">
@@ -136,7 +136,7 @@ function Shell() {
 
       {/* floating liquid-glass dock */}
       <nav className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 sm:px-4">
-        <div className="liquid liquid-spin flex items-center gap-0.5 rounded-[30px] bg-[#07111c]/40 p-1.5 sm:gap-1">
+        <div className="liquid liquid-spin floating flex items-center gap-0.5 rounded-[30px] p-1.5 sm:gap-1">
           {TABS.slice(0, 2).map((t) => (
             <NavBtn key={t.id} t={t} active={tab === t.id} onClick={() => go(t.id)} />
           ))}
