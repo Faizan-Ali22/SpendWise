@@ -34,7 +34,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
             <input type="date" className="field mt-1" value={p.end} onChange={(e) => setP({ ...p, end: e.target.value })} />
           </label>
         </div>
-        <div className="rounded-2xl bg-white/[.04] p-3">
+        <div className="pane rounded-2xl p-3">
           <div className="mb-2 text-xs text-muted">How much is the budget?</div>
           <Segmented
             id="budget-mode"
@@ -71,7 +71,7 @@ export function PeriodEditor({ open, onClose, initial }: { open: boolean; onClos
           )}
         </div>
         {p.lines.map((l) => (
-          <div key={l.id} className="rounded-2xl bg-white/[.04] p-3">
+          <div key={l.id} className="pane rounded-2xl p-3">
             <div className="mb-2 flex gap-2">
               <input className="field !py-2" value={l.label} onChange={(e) => setLine(l.id, { label: e.target.value })} />
               <input className="field !w-28 !py-2 text-right" inputMode="numeric" value={l.amount || ''} placeholder="0" onChange={(e) => setLine(l.id, { amount: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 })} />

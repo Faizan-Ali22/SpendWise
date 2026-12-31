@@ -44,7 +44,7 @@ export function CategorySheet({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </div>
-        <div className="rounded-2xl bg-white/[.04] p-3">
+        <div className="pane rounded-2xl p-3">
           <div className="mb-2 text-xs text-muted">Add a category</div>
           <div className="flex gap-2">
             <input className="field !w-16 text-center" value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Emoji" />

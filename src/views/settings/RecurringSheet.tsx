@@ -74,7 +74,7 @@ export function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: (
           Starts
           <input type="date" className="field mt-1" value={x.startDate} onChange={(e) => setX({ ...x, startDate: e.target.value, lastPosted: undefined })} />
         </label>
-        <label className="flex items-center justify-between rounded-2xl bg-white/[.04] px-4 py-3 text-sm">
+        <label className="flex items-center justify-between pane rounded-2xl px-4 py-3 text-sm">
           Active
           <input type="checkbox" checked={x.active} onChange={(e) => setX({ ...x, active: e.target.checked })} className="h-5 w-5" />
         </label>

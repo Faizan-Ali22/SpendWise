@@ -123,7 +123,7 @@ export function Home() {
           <ol className="mt-3 grid gap-2">
             {setup.map((s, i) => (
               <li key={s.label}>
-                <Press onClick={s.act} className="flex min-h-11 w-full items-center gap-3 rounded-2xl bg-white/[.05] px-3 text-left text-sm">
+                <Press onClick={s.act} className="flex min-h-11 w-full items-center gap-3 pane rounded-2xl px-3 text-left text-sm">
                   <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${s.done ? 'bg-emerald-400/20 text-emerald-300' : 'bg-white/10'}`}>
                     {s.done ? <Check size={14} /> : i + 1}
                   </span>
@@ -162,7 +162,7 @@ export function Home() {
             .map((a) => {
               const v = bal.byAccount.get(a.id) ?? 0
               return (
-                <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3 py-2.5">
+                <div key={a.id} className="flex items-center gap-3 pane rounded-2xl px-3 py-2.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color, boxShadow: `0 0 12px ${a.color}` }} />
                   <span className="flex-1 text-sm">{a.name}</span>
                   {!a.spendable && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs text-cyan-200">kept aside</span>}

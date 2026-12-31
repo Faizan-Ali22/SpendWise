@@ -71,7 +71,7 @@ export default function Invest() {
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {GUIDE.facts.map((f) => (
-            <div key={f.label} className="rounded-2xl bg-white/[.05] px-3 py-2.5">
+            <div key={f.label} className="pane rounded-2xl px-3 py-2.5">
               <div className="tile-label">{f.label}</div>
               <div className="figure mt-0.5 text-2xl">{f.value}</div>
               <div className="text-xs text-muted">{f.note}</div>

@@ -49,7 +49,7 @@ export function PlanEditor({ open, onClose }: { open: boolean; onClose: () => vo
         <Press onClick={() => setP({ ...p, lines: [...p.lines, { id: uid(), label: 'New line', categoryIds: [], a: 0, b: 0 }] })} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-white/20 py-3 text-sm text-muted">
           <Plus size={16} /> Add line
         </Press>
-        <details className="rounded-2xl bg-white/[.04] p-3 text-sm">
+        <details className="pane rounded-2xl p-3 text-sm">
           <summary className="cursor-pointer text-muted">Which categories count toward each line</summary>
           <div className="mt-3 space-y-3">
             {p.lines.map((l) => (

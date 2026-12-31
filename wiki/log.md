@@ -92,3 +92,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-28] update | Left in hand moved into the monthly plan
 - [budgets](pages/budgets.md), [ui-rules](pages/ui-rules.md): the monthly plan is now a sum ending in what's left in hand, with a tick on each expense. The card added at the top of the tab the day before is gone, on Faizan's correction; items already on its list still show until paid or removed.
+
+## [2026-12-31] update | Layered glass and ambient light
+- [ui-rules](pages/ui-rules.md): new "Glass and light" section, on Faizan's ask. Cards got a lit edge and a second pane under them, boxes inside cards use `.pane`, and each tab has its own light behind the glass. No blur was added on phones.
